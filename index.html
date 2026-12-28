@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>Rajan's Encrypter</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-void:#050505;--bg-glass:rgba(15,8,8,0.82);
+  --crimson-bright:#ff1f1f;--crimson-core:#d40000;--crimson-deep:#9b0000;--crimson-dark:#690000;
+  --crimson-glow:rgba(255,31,31,0.35);--crimson-ghost:rgba(212,0,0,0.22);
+  --accent-green:#2bff2b;--accent-amber:#ff3d00;--accent-red:#ff1f1f;--accent-gold:#ffb84d;
+  --text-primary:#f0e8e8;--text-secondary:#c7b7b7;--text-muted:#927b7b;
+  --border-subtle:rgba(255,31,31,0.06);--border-card:rgba(255,55,55,0.18);--border-glow:rgba(255,31,31,0.28);
+  --shadow-card:0 1px 0 rgba(255,31,31,0.03),0 8px 32px rgba(0,0,0,0.7);
+  --font-display:'Orbitron',system-ui,sans-serif;--font-body:'Rajdhani',system-ui,sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --ease-out-expo:cubic-bezier(0.19,1,0.22,1);--ease-in-out:cubic-bezier(0.4,0,0.2,1);--ease-spring:cubic-bezier(0.34,1.56,0.64,1);
+}
+html{scroll-behavior:smooth;overflow-x:hidden;font-size:16px}
+body{background:var(--bg-void);color:var(--text-primary);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased;font-weight:500}
+body.welcome-active{overflow:hidden;position:fixed;width:100%;top:0;left:0}
+::selection{background:rgba(255,31,31,.28);color:#fff}
+:focus-visible{outline:2px solid var(--crimson-bright)!important;outline-offset:3px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+.ambient-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.ambient-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,0.7) 100%);z-index:0}
+.ambient-noise{position:absolute;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");background-size:200px 200px;z-index:0}
+.ambient-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,31,31,0.008) 1px,transparent 1px),linear-gradient(90deg,rgba(255,31,31,0.008) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(0,0,0,0.4),transparent);-webkit-mask-image:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(0,0,0,0.4),transparent);z-index:0}
+.ambient-orbs{position:absolute;inset:0}
+.ambient-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.04;animation:orbDrift 22s ease-in-out infinite alternate}
+.ambient-orb.orb-1{width:500px;height:500px;background:var(--crimson-core);top:-10%;left:-5%;animation-delay:0s}
+.ambient-orb.orb-2{width:400px;height:400px;background:var(--crimson-deep);bottom:-6%;right:-4%;animation-delay:-9s}
+.ambient-orb.orb-3{width:300px;height:300px;background:var(--crimson-dark);top:40%;left:45%;animation-delay:-16s}
+@keyframes orbDrift{0%{transform:translate(0,0) scale(1)}33%{transform:translate(50px,-30px) scale(1.1)}66%{transform:translate(-20px,40px) scale(0.88)}100%{transform:translate(15px,-15px) scale(1.03)}}
+.ambient-particles{position:absolute;inset:0}
+.ambient-particle{position:absolute;width:1.5px;height:1.5px;background:var(--crimson-bright);border-radius:50%;opacity:0;animation:particleRise var(--dur,8s) ease-in infinite var(--del,0s)}
+@keyframes particleRise{0%{opacity:0;transform:translateY(100vh) translateX(0)}10%{opacity:0.35}90%{opacity:0.18}100%{opacity:0;transform:translateY(-10vh) translateX(var(--drift,30px))}}
+
+.logo-ring{fill:none;stroke:var(--crimson-ghost);stroke-width:0.8;stroke-dasharray:4 3;animation:logoRingRotate 12s linear infinite}
+.logo-shield{fill:none;stroke:var(--crimson-bright);stroke-width:1.3;filter:drop-shadow(0 0 8px rgba(255,31,31,0.35))}
+.logo-keyhole{fill:rgba(255,31,31,0.1);stroke:var(--crimson-core);stroke-width:1}
+.logo-core{fill:var(--crimson-bright);opacity:0.9}
+.logo-sweep{fill:none;stroke:rgba(255,255,255,0.35);stroke-width:1;stroke-linecap:round;stroke-dasharray:30 120;animation:logoSweep 3s ease-in-out infinite}
+@keyframes logoRingRotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes logoSweep{0%{stroke-dashoffset:150;opacity:0}30%{opacity:0.5}70%{opacity:0.5}100%{stroke-dashoffset:-30;opacity:0}}
+.logo-core.pulse{animation:logoCorePulse 2.5s ease-in-out infinite}
+@keyframes logoCorePulse{0%,100%{opacity:0.6}50%{opacity:1}}
+
+.hero-section{position:relative;z-index:10;text-align:center;padding:clamp(34px,6vw,58px) 18px 30px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:11px;letter-spacing:5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;opacity:0;animation:fadeSlideDown 0.6s ease 0.1s forwards}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:28px;height:1px;background:var(--border-glow)}
+@keyframes fadeSlideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.hero-logo-wrap{margin-bottom:16px;opacity:0;animation:fadeSlideDown 0.6s ease 0.2s forwards}
+.hero-title{font-family:var(--font-display);font-size:clamp(24px,4.2vw,42px);font-weight:900;letter-spacing:0.075em;color:var(--text-primary);line-height:1.15;margin-bottom:6px;opacity:0;animation:fadeSlideDown 0.6s ease 0.3s forwards;text-transform:uppercase;text-wrap:balance}
+.hero-title .accent{background:linear-gradient(135deg,var(--crimson-bright),var(--crimson-core),var(--crimson-bright));background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradientFlow 3.5s ease infinite}
+@keyframes gradientFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero-subtitle{font-family:var(--font-body);font-size:14px;font-weight:500;letter-spacing:0.04em;color:var(--text-secondary);margin-bottom:18px;max-width:620px;margin-left:auto;margin-right:auto;line-height:1.65;opacity:0;animation:fadeSlideUp 0.6s ease 0.4s forwards}
+.hero-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 16px;border-radius:3px;border:1px solid var(--border-glow);background:rgba(255,31,31,0.04);font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--crimson-bright);opacity:0;animation:fadeSlideUp 0.6s ease 0.5s forwards;transition:all 0.3s ease}
+.hero-chip:hover{border-color:var(--crimson-bright);background:rgba(255,31,31,0.08);box-shadow:0 0 22px rgba(255,31,31,0.15)}
+.hero-chip i{font-size:9px}
+
+.quickstart-strip{position:relative;z-index:5;max-width:920px;margin:0 auto 8px;padding:0 clamp(14px,3vw,24px);opacity:0;animation:fadeSlideUp 0.6s ease 0.55s forwards}
+.qs-inner{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--bg-glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--border-card);border-radius:10px;padding:15px 20px;box-shadow:var(--shadow-card)}
+.qs-icon{font-size:18px;color:var(--crimson-bright);flex-shrink:0;opacity:0.85}
+.qs-label{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text-primary);white-space:nowrap}
+.qs-steps{display:flex;gap:20px;flex:1;justify-content:center;flex-wrap:wrap}
+.qs-step{font-size:11px;color:var(--text-secondary);letter-spacing:0.4px;display:flex;align-items:center;gap:6px;font-family:var(--font-body);font-weight:500}
+.qs-step-num{width:20px;height:20px;border-radius:2px;border:1px solid var(--border-glow);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--crimson-bright);flex-shrink:0;background:rgba(255,31,31,0.04)}
+
+.security-note{max-width:920px;margin:0 auto 8px;padding:0 clamp(14px,3vw,24px);opacity:0;animation:fadeSlideUp 0.6s ease 0.65s forwards}
+.sec-note-inner{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;background:rgba(255,31,31,0.03);border:1px solid var(--border-glow);border-radius:8px;font-family:var(--font-body);font-size:12px;color:var(--text-secondary);line-height:1.55}
+.sec-note-inner i{color:var(--crimson-bright);font-size:14px;flex-shrink:0;margin-top:2px}
+.sec-note-inner strong{color:var(--text-primary);font-weight:700}
+.sec-note-inner em{color:var(--crimson-bright);font-style:normal;font-weight:600}
+
+.main-wrap{position:relative;z-index:5;max-width:920px;margin:0 auto;padding:0 clamp(14px,3vw,24px) 60px;display:flex;flex-direction:column;gap:25px}
+.card-entry{opacity:0;transform:translateY(20px);transition:opacity 0.5s var(--ease-out-expo),transform 0.5s var(--ease-out-expo)}
+.card-entry.visible{opacity:1;transform:translateY(0)}
+.sec-label{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-num{width:30px;height:30px;border-radius:4px;border:1.5px solid var(--border-glow);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:12px;font-weight:800;color:var(--crimson-bright);background:rgba(255,31,31,0.03);flex-shrink:0}
+.sec-title{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-primary)}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border-glow),transparent);position:relative;overflow:hidden}
+.sec-line::after{content:'';position:absolute;top:0;left:0;width:50px;height:100%;background:var(--crimson-bright);opacity:0.5;animation:secLineGlide 5s linear infinite}
+@keyframes secLineGlide{from{transform:translateX(-100%)}to{transform:translateX(2000%)}}
+
+.card{background:var(--bg-glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:12px;border:1px solid var(--border-card);overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,31,31,0.03);position:relative;transition:border-color .25s ease}
+.card:hover{border-color:rgba(255,55,55,.24)}
+.card-hd{display:flex;align-items:center;gap:10px;min-height:48px;padding:13px 18px;background:rgba(255,31,31,0.02);border-bottom:1px solid var(--border-subtle);border-left:3px solid var(--crimson-core);font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:.055em;text-transform:uppercase;color:var(--crimson-bright)}
+.card-hd i{font-size:13px;opacity:0.85;filter:drop-shadow(0 0 4px rgba(255,31,31,0.3))}
+.card-hd .pill{margin-left:auto;background:rgba(255,31,31,0.06);color:var(--crimson-bright);border:1px solid var(--border-glow);font-family:var(--font-mono);font-size:11px;padding:3px 10px;border-radius:2px}
+.card-hd .pill.req{background:rgba(255,31,31,0.12);border-color:var(--crimson-bright);color:#fff}
+.card-hd .pill.auto{background:rgba(255,184,77,0.12);border-color:var(--accent-gold);color:var(--accent-gold)}
+
+.field-wrap{padding:14px 18px;position:relative}
+textarea{width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border-card);border-radius:9px;padding:17px;font-family:var(--font-mono);font-size:13px;color:var(--text-primary);line-height:1.65;outline:none;resize:vertical;min-height:clamp(210px,32vh,360px);display:block;transition:all 0.3s ease;caret-color:var(--crimson-bright);tab-size:2}
+textarea::placeholder{color:var(--text-muted);opacity:0.5}
+textarea:focus{border-color:rgba(255,55,55,.55);background:rgba(0,0,0,0.65);box-shadow:0 0 0 3px rgba(255,31,31,.07)}
+textarea.output-ta{color:var(--crimson-bright);background:rgba(255,31,31,0.015);border-color:rgba(255,31,31,0.28);border-width:1.5px}
+
+.upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:11px 17px;background:rgba(255,31,31,0.03);border:1px dashed var(--border-glow);border-radius:7px;font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--crimson-bright);cursor:pointer;transition:all 0.3s ease;margin-top:10px}
+.upload-btn:hover{background:rgba(255,31,31,0.07);border-color:var(--crimson-bright);box-shadow:0 0 18px rgba(255,31,31,0.1)}
+#fileInput{display:none}
+
+.mode-select{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 4px}
+.mode-btn{display:flex;align-items:flex-start;gap:12px;padding:14px;background:rgba(0,0,0,0.35);border:1.5px solid var(--border-subtle);border-radius:8px;cursor:pointer;text-align:left;transition:all 0.25s ease;font-family:inherit;color:inherit;min-height:76px}
+.mode-btn:hover{border-color:rgba(255,55,55,0.35);background:rgba(255,31,31,0.03)}
+.mode-btn i{font-size:18px;color:var(--text-muted);flex-shrink:0;margin-top:2px;transition:color 0.25s ease}
+.mode-btn.active{border-color:var(--crimson-bright);background:rgba(255,31,31,0.06);box-shadow:0 0 22px rgba(255,31,31,0.12)}
+.mode-btn.active i{color:var(--crimson-bright)}
+.mode-btn.active.mode-auto{border-color:var(--accent-gold);background:rgba(255,184,77,0.06);box-shadow:0 0 22px rgba(255,184,77,0.12)}
+.mode-btn.active.mode-auto i{color:var(--accent-gold)}
+.mode-name{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-primary);margin-bottom:3px}
+.mode-desc{font-size:11px;color:var(--text-muted);line-height:1.4;font-weight:500}
+
+.pw-section{padding:16px 18px}
+.pw-section.hide{display:none}
+.pw-input-wrap{position:relative;margin-bottom:10px}
+.pw-input-wrap input{width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border-card);border-radius:7px;padding:14px 46px 14px 16px;font-family:var(--font-mono);font-size:13px;color:var(--text-primary);outline:none;transition:all 0.3s ease;letter-spacing:0.5px}
+.pw-input-wrap input:focus{border-color:rgba(255,55,55,.55);box-shadow:0 0 0 3px rgba(255,31,31,.07)}
+.pw-input-wrap input.pw-weak{border-color:var(--accent-red)}
+.pw-input-wrap input.pw-fair{border-color:var(--accent-amber)}
+.pw-input-wrap input.pw-good{border-color:var(--accent-gold)}
+.pw-input-wrap input.pw-strong{border-color:var(--accent-green)}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:var(--text-muted);cursor:pointer;padding:10px 12px;font-size:14px;transition:color 0.2s ease}
+.pw-toggle:hover{color:var(--crimson-bright)}
+.pw-match{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+.pw-match.ok{color:var(--accent-green)}
+.pw-match.bad{color:var(--accent-red)}
+.pw-strength{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+.pw-strength-bar{flex:1;height:3px;background:rgba(255,31,31,0.06);border-radius:1px;overflow:hidden}
+.pw-strength-fill{height:100%;width:0%;border-radius:1px;transition:width 0.3s ease,background 0.3s ease;background:var(--text-muted)}
+.pw-strength-label{white-space:nowrap;font-weight:600}
+.pw-bits{white-space:nowrap;color:var(--text-muted)}
+.pw-kdf{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 13px;background:rgba(255,31,31,0.04);border:1px solid var(--border-subtle);border-radius:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:0.4px;color:var(--text-secondary);line-height:1.45}
+.pw-kdf.ok{border-color:rgba(43,255,43,0.2);background:rgba(43,255,43,0.03)}
+.pw-kdf i{flex-shrink:0;font-size:12px;color:var(--accent-green)}
+.pw-kdf strong{color:var(--text-primary);font-weight:700}
+.pw-kdf small{color:var(--text-muted);font-size:11px}
+.pw-warn{margin-top:12px;padding:11px 13px;background:rgba(255,31,31,0.05);border:1px solid var(--border-glow);border-radius:6px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);line-height:1.55;display:flex;align-items:flex-start;gap:9px}
+.pw-warn.hide{display:none}
+.pw-warn i{color:var(--crimson-bright);font-size:12px;flex-shrink:0;margin-top:1px}
+.pw-warn strong{color:var(--crimson-bright);font-weight:700}
+.pw-warn.auto{background:rgba(255,184,77,0.06);border-color:rgba(255,184,77,0.35)}
+.pw-warn.auto i{color:var(--accent-gold)}
+.pw-warn.auto strong{color:var(--accent-gold)}
+
+.auto-panel{padding:0 18px 16px}
+.auto-panel.hide{display:none}
+.auto-warning{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(255,184,77,0.06);border:1.5px solid rgba(255,184,77,0.4);border-radius:8px;font-family:var(--font-body);font-size:12.5px;color:var(--text-secondary);line-height:1.55}
+.auto-warning i{color:var(--accent-gold);font-size:18px;flex-shrink:0;margin-top:1px}
+.auto-warning strong{color:var(--accent-gold);font-weight:700}
+.auto-warning em{color:var(--text-primary);font-style:normal;font-weight:600}
+
+.stats-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px 14px;border-top:1px solid var(--border-subtle);background:rgba(0,0,0,0.3)}
+.st{padding:10px 8px;text-align:center;border:1px solid var(--border-subtle);border-radius:8px;background:rgba(255,255,255,.012);min-width:0}
+.st-v{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text-primary);line-height:1;font-variant-numeric:tabular-nums}
+.st-l{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);margin-top:3px}
+.st-spark{height:3px;border-radius:1px;margin-top:4px;background:linear-gradient(90deg,var(--crimson-dark),var(--crimson-bright));transition:width 0.5s var(--ease-in-out);width:0%}
+
+.action-row{display:grid;grid-template-columns:1fr auto auto;gap:10px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:14px 20px;border-radius:7px;border:1px solid transparent;font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s var(--ease-out-expo);white-space:nowrap;overflow:hidden;outline:none}
+.btn:active{transform:scale(0.96);transition:transform 0.06s ease}
+.btn-enc{background:linear-gradient(135deg,var(--crimson-core),var(--crimson-deep));color:#fff;border:2px solid var(--border-glow);box-shadow:0 4px 28px rgba(255,31,31,0.3),inset 0 1px 0 rgba(255,255,255,0.04)}
+.btn-enc:hover{box-shadow:0 8px 42px rgba(255,31,31,0.55);transform:translateY(-2px)}
+.btn-enc:hover i{animation:iconShake 0.35s ease}
+@keyframes iconShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.btn-cpy{background:rgba(255,31,31,0.04);color:var(--crimson-bright);border:1px solid var(--border-glow)}
+.btn-cpy:hover{background:rgba(255,31,31,0.08);border-color:var(--crimson-bright);box-shadow:0 0 20px rgba(255,31,31,0.12)}
+.btn-sv{background:rgba(255,31,31,0.03);color:var(--text-primary);border:1px solid rgba(255,31,31,0.15)}
+.btn-sv:hover{background:rgba(255,31,31,0.06);border-color:rgba(255,31,31,0.3)}
+.out-action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btn-dl{background:linear-gradient(135deg,var(--crimson-core),var(--crimson-dark));color:#fff;border:1px solid var(--border-glow);box-shadow:0 4px 22px rgba(255,31,31,0.25)}
+.btn-dl:hover{box-shadow:0 8px 34px rgba(255,31,31,0.4);transform:translateY(-2px)}
+.btn-prev{background:rgba(255,31,31,0.04);color:var(--crimson-bright);border:1px solid var(--border-glow)}
+.btn-prev:hover{background:rgba(255,31,31,0.08);border-color:var(--crimson-bright);box-shadow:0 0 20px rgba(255,31,31,0.12)}
+
+.status-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 16px;background:rgba(0,0,0,0.35);border-top:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);min-height:36px;position:relative;overflow:hidden;line-height:1.45}
+.status-progress-bar{position:absolute;bottom:0;left:0;height:1.5px;background:linear-gradient(90deg,var(--crimson-dark),var(--crimson-bright));transition:width 0.2s linear;width:0%;z-index:0;border-radius:0 1px 1px 0}
+.sdot{width:7px;height:7px;border-radius:2px;background:var(--text-muted);flex-shrink:0;transition:all 0.3s ease;z-index:1}
+.sdot.ok{background:var(--accent-green);box-shadow:0 0 0 3px rgba(43,255,43,0.1),0 0 8px rgba(43,255,43,0.25)}
+.sdot.go{background:var(--crimson-bright);box-shadow:0 0 0 3px rgba(255,31,31,0.12),0 0 8px rgba(255,31,31,0.3);animation:sdotPulse 0.7s ease infinite}
+@keyframes sdotPulse{0%,100%{opacity:1}50%{opacity:0.25}}
+#stxt{z-index:1;position:relative;min-width:0;flex:1}
+.ssize{margin-left:auto;color:var(--crimson-bright);font-weight:600;z-index:1;font-family:var(--font-mono);font-size:11px}
+
+.prot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;padding:15px}
+.prot-item{border:1px solid var(--border-subtle);border-radius:8px;background:rgba(255,31,31,0.01);transition:all 0.25s ease;position:relative;overflow:hidden;cursor:pointer;min-width:0}
+.prot-item:hover{background:rgba(255,31,31,0.03);border-color:rgba(255,31,31,0.15)}
+.prot-item.on{background:rgba(255,31,31,0.05);border-color:var(--border-glow);box-shadow:inset 0 0 30px rgba(255,31,31,0.03)}
+.prot-row{display:flex;align-items:center;gap:10px;min-height:64px;padding:12px;position:relative;z-index:1}
+.p-icon{width:34px;height:34px;border-radius:4px;background:rgba(255,31,31,0.02);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text-muted);flex-shrink:0;transition:all 0.3s var(--ease-out-expo)}
+.prot-item.on .p-icon{background:rgba(255,31,31,0.1);border-color:var(--border-glow);color:var(--crimson-bright);box-shadow:0 0 14px rgba(255,31,31,0.15)}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:13px;font-weight:600;color:var(--text-primary);letter-spacing:0.3px}
+.p-desc{font-size:11px;color:var(--text-muted);margin-top:1px;line-height:1.4}
+.tog{position:relative;width:44px;height:24px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-tr{position:absolute;inset:0;border-radius:12px;background:rgba(255,31,31,0.05);border:1px solid var(--border-subtle);cursor:pointer;transition:all 0.3s ease}
+.tog-tr::after{content:'';position:absolute;left:3px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:3px;background:var(--text-muted);transition:all 0.3s var(--ease-spring)}
+.tog input:checked+.tog-tr{background:rgba(255,31,31,0.2);border-color:var(--crimson-bright);box-shadow:0 0 10px rgba(255,31,31,0.25)}
+.tog input:checked+.tog-tr::after{left:25px;background:var(--crimson-bright);box-shadow:0 0 8px rgba(255,31,31,0.6)}
+.tog input:focus-visible+.tog-tr{outline:2px solid var(--crimson-bright);outline-offset:3px}
+.prot-field{display:none;padding:2px 14px 12px 54px;gap:8px;align-items:center;position:relative;z-index:1}
+.prot-field.show{display:flex}
+.fl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);white-space:nowrap}
+.fi{flex:1;background:rgba(0,0,0,0.4);border:1px solid var(--border-card);border-radius:4px;padding:7px 10px;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);outline:none;transition:all 0.3s ease}
+.fi:focus{border-color:var(--crimson-bright);box-shadow:0 0 0 3px rgba(255,31,31,0.06)}
+.cbadge{margin-left:auto;background:rgba(255,31,31,0.08);color:var(--crimson-bright);border:1px solid var(--border-glow);font-family:var(--font-mono);font-size:11px;font-weight:600;padding:2px 10px;border-radius:2px}
+
+.preview-overlay{position:fixed;inset:0;background:rgba(5,5,5,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.35s ease}
+.preview-overlay.open{opacity:1;pointer-events:all}
+.preview-modal{background:var(--bg-glass);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:2px solid var(--border-glow);border-radius:12px;width:100%;max-width:960px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 100px rgba(255,31,31,0.1),0 24px 64px rgba(0,0,0,0.75);animation:modalEnter 0.4s var(--ease-spring) both}
+@keyframes modalEnter{from{opacity:0;transform:scale(0.94) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.preview-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,31,31,0.02);border-bottom:1px solid var(--border-subtle);gap:10px;flex-shrink:0}
+.preview-title{font-family:var(--font-display);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--crimson-bright);display:flex;align-items:center;gap:7px}
+.preview-actions{display:flex;gap:8px;flex-shrink:0}
+.prev-btn,.prev-close{min-height:44px;padding:7px 14px;border-radius:7px;border:1px solid var(--border-glow);background:rgba(255,31,31,0.05);color:var(--crimson-bright);font-family:var(--font-body);font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s ease}
+.prev-btn:hover{background:rgba(255,31,31,0.14);border-color:var(--crimson-bright)}
+.prev-close{border-color:rgba(255,31,31,0.3);color:var(--accent-red)}
+.prev-close:hover{background:rgba(255,31,31,0.14);border-color:var(--crimson-bright)}
+#previewFrame{flex:1;width:100%;min-height:min(62vh,560px);border:none;background:#fff}
+.preview-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:rgba(0,0,0,0.4);border-top:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11px;color:var(--text-muted);flex-shrink:0}
+.prev-dot{width:6px;height:6px;border-radius:2px;flex-shrink:0}
+.prev-dot.ok{background:var(--accent-green);box-shadow:0 0 6px rgba(43,255,43,0.35)}
+
+.footer-section{position:relative;z-index:5;padding:25px 16px calc(25px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--border-subtle);margin-top:16px}
+.footer-text{font-family:var(--font-body);font-size:13px;font-weight:500;letter-spacing:2px;color:var(--text-muted)}
+.footer-text span{color:var(--crimson-bright);font-weight:600}
+
+.toast-container{position:fixed;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));left:auto;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast-item{background:var(--bg-glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:var(--text-primary);font-family:var(--font-body);font-size:13px;font-weight:500;padding:13px 18px;border-radius:4px;border:1px solid var(--border-card);border-left:3px solid var(--crimson-bright);box-shadow:0 16px 48px rgba(0,0,0,0.8);transform:translateX(120%);transition:transform 0.4s var(--ease-spring);pointer-events:all;display:flex;align-items:center;gap:10px;max-width:400px;position:relative;overflow:hidden}
+.toast-item.show{transform:translateX(0)}
+.toast-item i{font-size:16px;flex-shrink:0;color:var(--crimson-bright)}
+.toast-item .toast-drain-bar{position:absolute;bottom:0;left:0;height:2px;background:var(--crimson-bright);animation:toastDrain 3s linear forwards;width:100%}
+@keyframes toastDrain{from{width:100%}to{width:0%}}
+.toast-item.warn{border-left-color:var(--accent-amber)}.toast-item.warn i{color:var(--accent-amber)}.toast-item.warn .toast-drain-bar{background:var(--accent-amber)}
+.toast-item.err{border-left-color:var(--accent-red)}.toast-item.err i{color:var(--accent-red)}.toast-item.err .toast-drain-bar{background:var(--accent-red)}
+.toast-item.success{border-left-color:var(--accent-green)}.toast-item.success i{color:var(--accent-green)}.toast-item.success .toast-drain-bar{background:var(--accent-green)}
+
+.enc-loader-overlay{position:fixed;inset:0;background:rgba(5,5,5,0.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.4s ease;overflow:hidden}
+.enc-loader-overlay.active{opacity:1;pointer-events:all}
+.loader-hex-grid{position:absolute;inset:0;opacity:0.04;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5L55 20v30L30 55 5 50V20L30 5z' fill='none' stroke='%23ff1f1f' stroke-width='0.5'/%3E%3C/svg%3E");background-size:60px 60px;animation:hexPulse 4s ease-in-out infinite alternate}
+@keyframes hexPulse{0%{opacity:0.03}100%{opacity:0.06}}
+.loader-data-stream{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(to top,transparent,var(--crimson-bright),transparent);opacity:0.22;animation:streamUp 2.5s linear infinite}
+@keyframes streamUp{0%{transform:translateY(100vh)}100%{transform:translateY(-100vh)}}
+.loader-ring-container{position:absolute;width:220px;height:220px;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.loader-ring{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid var(--crimson-ghost);transform:translate(-50%,-50%);animation:ringRotate 8s linear infinite}
+.loader-ring:nth-child(1){width:190px;height:190px;border-width:0.5px;animation-duration:12s}
+.loader-ring:nth-child(2){width:150px;height:150px;border-style:dashed;animation-duration:8s;animation-direction:reverse}
+.loader-ring:nth-child(3){width:110px;height:110px;border-style:dotted;border-width:1px;animation-duration:6s}
+@keyframes ringRotate{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.loader-scan-line{position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--crimson-bright),transparent);opacity:0.4;z-index:2;animation:loaderScan 3s ease-in-out infinite}
+@keyframes loaderScan{0%{top:-10%}50%{top:110%}100%{top:-10%}}
+.loader-core{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;width:80px;height:80px;margin-bottom:20px}
+.loader-core-shield{font-size:48px;color:var(--crimson-bright);filter:drop-shadow(0 0 22px rgba(255,31,31,0.55));animation:corePulse 2s ease-in-out infinite}
+@keyframes corePulse{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.07);opacity:1}}
+.loader-stage-text{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--crimson-bright);letter-spacing:3px;margin-top:8px;z-index:3;text-align:center;min-height:26px}
+.loader-sub-text{font-family:var(--font-mono);color:var(--crimson-ghost);font-size:11px;letter-spacing:2px;margin-top:4px;text-transform:uppercase;z-index:3;min-height:14px;text-align:center}
+.loader-progress-wrap{width:260px;height:2px;background:rgba(255,31,31,0.06);border-radius:1px;margin-top:14px;overflow:hidden;z-index:3}
+.loader-progress-fill{height:100%;background:linear-gradient(90deg,var(--crimson-dark),var(--crimson-bright));width:0%;border-radius:1px;transition:width 0.2s linear;position:relative}
+.loader-progress-fill::after{content:'';position:absolute;right:0;top:0;width:30px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4));animation:loaderShimmer 1s ease infinite}
+@keyframes loaderShimmer{0%{opacity:0.3}50%{opacity:0.8}100%{opacity:0.3}}
+
+.welcome-overlay{position:fixed;inset:0;background:rgba(5,5,5,0.95);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:999999;display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity 0.5s ease}
+.welcome-panel{background:var(--bg-glass);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:2px solid var(--border-glow);border-radius:12px;padding:40px 28px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 0 120px rgba(255,31,31,0.08),0 20px 60px rgba(0,0,0,0.7);position:relative}
+.welcome-logo-wrap{margin-bottom:12px;display:inline-block}
+.welcome-title{font-family:var(--font-display);font-size:19px;font-weight:800;letter-spacing:2px;color:var(--text-primary);min-height:24px;margin-bottom:2px}
+.welcome-subtitle{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;min-height:14px}
+.welcome-progress-wrap{width:100%;height:2px;background:rgba(255,31,31,0.05);border-radius:1px;margin-bottom:8px;overflow:hidden}
+.welcome-progress-fill{height:100%;background:linear-gradient(90deg,var(--crimson-dark),var(--crimson-bright));width:0%;border-radius:1px;transition:width 0.18s linear}
+.welcome-status-text{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:1.5px;min-height:12px;margin-bottom:18px;text-transform:uppercase}
+.welcome-enter-btn{min-height:44px;padding:12px 36px;border-radius:7px;border:2px solid var(--border-glow);background:rgba(255,31,31,0.06);color:var(--crimson-bright);font-family:var(--font-body);font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all 0.3s ease;opacity:0;pointer-events:none}
+.welcome-enter-btn.ready{opacity:1;pointer-events:all;animation:enterBtnGlow 2.5s ease-in-out infinite}
+@keyframes enterBtnGlow{0%,100%{box-shadow:0 0 14px rgba(255,31,31,0.1)}50%{box-shadow:0 0 28px rgba(255,31,31,0.25)}}
+.welcome-enter-btn:hover{background:rgba(255,31,31,0.16);border-color:var(--crimson-bright);box-shadow:0 0 32px rgba(255,31,31,0.3);transform:translateY(-1px)}
+.welcome-enter-btn:active{transform:scale(0.95)}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}
+@media(max-width:860px){.action-row{grid-template-columns:1fr}.hero-title{font-size:20px}.prot-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(max-width:480px){.prot-list{grid-template-columns:1fr}.hero-title{font-size:clamp(17px,7vw,24px)}.btn{padding:12px 14px;font-size:11px}.preview-modal{border-radius:4px;max-height:94vh}.toast-container{right:8px;bottom:8px;left:8px}.toast-item{max-width:none;font-size:11px;padding:10px 14px}.loader-progress-wrap{width:200px}.quickstart-strip .qs-steps{flex-direction:column;gap:6px}.mode-select{grid-template-columns:1fr}}
+@media(max-width:640px){
+.hero-section{padding-top:30px;padding-bottom:23px}.hero-eyebrow{font-size:11px;letter-spacing:3px}
+.hero-title{font-size:clamp(20px,6.5vw,30px);line-height:1.25;overflow-wrap:anywhere}
+.hero-subtitle{font-size:13px;padding:0 5px}.hero-chip{font-size:11px;letter-spacing:2px}
+.quickstart-strip{padding:0 13px}.qs-inner{align-items:flex-start;padding:13px;gap:10px}
+.qs-label{font-size:11px;white-space:normal}.qs-steps{justify-content:flex-start;width:100%;gap:9px}.qs-step{font-size:11px}
+.security-note{padding:0 13px}.sec-note-inner{padding:12px 13px;font-size:11px}
+.main-wrap{gap:21px;padding-bottom:42px}.sec-title{font-size:11px;letter-spacing:1.8px}
+.card-hd{padding:12px 13px;font-size:11px}.field-wrap{padding-left:11px!important;padding-right:11px!important}
+.pw-section{padding:13px}
+.mode-select{padding:13px 13px 4px;gap:8px}
+.auto-panel{padding:0 13px 13px}
+#inputCode,.output-ta{min-height:220px;font-size:12px;padding:13px}
+.stats-bar{gap:6px;padding:9px}.st{padding:9px 4px}.st-v{font-size:16px}.st-l{font-size:11px;letter-spacing:.8px}
+.prot-list{padding:10px;gap:8px}.prot-row{gap:9px;padding:11px 10px}.p-name{font-size:12px}.p-desc{font-size:11px}
+.action-row{grid-template-columns:1fr 1fr;gap:8px}.action-row .btn-enc{grid-column:1/-1}
+.action-row .btn{padding:12px 9px;font-size:11px}.out-action-row{grid-template-columns:1fr 1fr;gap:8px}
+.out-action-row .btn{padding:11px 8px;font-size:11px}.preview-overlay{padding:8px}
+.preview-header{padding:10px;flex-wrap:wrap}.preview-title{font-size:11px;letter-spacing:1.5px}
+.preview-actions{gap:5px}.prev-btn,.prev-close{padding:8px 10px;font-size:11px}#previewFrame{min-height:55vh}
+}
+@media(max-width:360px){.action-row,.out-action-row{grid-template-columns:1fr}.action-row .btn-enc{grid-column:auto}.sec-num{width:27px;height:27px}}
+@media(hover:none){.card:hover{transform:none}.prot-item:hover{background:rgba(255,31,31,.01)}}
+</style>
+</head>
+<body>
+
+<div class="ambient-layer">
+  <div class="ambient-vignette"></div>
+  <div class="ambient-noise"></div>
+  <div class="ambient-grid"></div>
+  <div class="ambient-orbs"><div class="ambient-orb orb-1"></div><div class="ambient-orb orb-2"></div><div class="ambient-orb orb-3"></div></div>
+  <div class="ambient-particles" id="ambientParticles"></div>
+</div>
+
+<div class="welcome-overlay" id="welcomeOverlay">
+  <div class="welcome-panel">
+    <div class="welcome-logo-wrap">
+      <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" class="logo-ring"/><path d="M28 6L46 16v18c0 12-8 16-18 16S10 46 10 34V16L28 6z" class="logo-shield"/><circle cx="28" cy="24" r="4.5" class="logo-keyhole"/><rect x="26" y="26" width="4" height="8" rx="1.5" class="logo-keyhole"/><circle cx="28" cy="24" r="2" class="logo-core"/><path d="M6 28s8-4 22-4 22 4 22 4" class="logo-sweep"/></svg>
+    </div>
+    <div class="welcome-title" id="welcomeTitle"></div>
+    <div class="welcome-subtitle" id="welcomeSub">Two Modes · Your Choice · AES-256-GCM</div>
+    <div class="welcome-progress-wrap"><div class="welcome-progress-fill" id="welcomeProgFill"></div></div>
+    <div class="welcome-status-text" id="welcomeStatus">▸ Initializing secure environment...</div>
+    <button class="welcome-enter-btn" id="welcomeEnterBtn" onclick="dismissWelcome()">Enter Tool</button>
+  </div>
+</div>
+
+<div class="enc-loader-overlay" id="encLoaderOverlay">
+  <div class="loader-hex-grid"></div>
+  <div class="loader-data-stream" style="left:10%"></div><div class="loader-data-stream" style="left:25%"></div><div class="loader-data-stream" style="left:45%"></div><div class="loader-data-stream" style="left:65%"></div><div class="loader-data-stream" style="left:80%"></div>
+  <div class="loader-ring-container"><div class="loader-ring"></div><div class="loader-ring"></div><div class="loader-ring"></div></div>
+  <div class="loader-scan-line"></div>
+  <div class="loader-core"><i class="fa-solid fa-shield-halved loader-core-shield"></i></div>
+  <div class="loader-stage-text" id="loaderStageText">ENCRYPTING <span id="encProgress">0%</span></div>
+  <div class="loader-sub-text" id="loaderSubText">Initializing Encryption Engine...</div>
+  <div class="loader-progress-wrap"><div class="loader-progress-fill" id="loaderProgFill"></div></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="hero-section">
+  <div class="hero-eyebrow">Cyber Subba-X</div>
+  <div class="hero-logo-wrap">
+    <svg width="60" height="60" viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" class="logo-ring"/><path d="M28 6L46 16v18c0 12-8 16-18 16S10 46 10 34V16L28 6z" class="logo-shield"/><circle cx="28" cy="24" r="4.5" class="logo-keyhole"/><rect x="26" y="26" width="4" height="8" rx="1.5" class="logo-keyhole"/><circle cx="28" cy="24" r="2" class="logo-core pulse"/><path d="M6 28s8-4 22-4 22 4 22 4" class="logo-sweep"/></svg>
+  </div>
+  <h1 class="hero-title">Rajan's <span class="accent">Encrypter</span></h1>
+  <p class="hero-subtitle">Two modes · Password Lock for real confidentiality · Obfuscate (No Password) for obfuscation only</p>
+  <div class="hero-chip"><i class="fa-solid fa-key"></i> Password Lock · Obfuscate · AES-256-GCM</div>
+</div>
+
+<div class="quickstart-strip">
+  <div class="qs-inner">
+    <div class="qs-icon"><i class="fa-solid fa-circle-info"></i></div>
+    <div class="qs-label">How It Works</div>
+    <div class="qs-steps">
+      <div class="qs-step"><span class="qs-step-num">1</span> Paste or upload HTML</div>
+      <div class="qs-step"><span class="qs-step-num">2</span> Choose mode</div>
+      <div class="qs-step"><span class="qs-step-num">3</span> Configure and export</div>
+    </div>
+  </div>
+</div>
+
+<div class="security-note">
+  <div class="sec-note-inner">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      <strong>Two modes, two different problems:</strong>
+      <em>Password Lock</em> = real confidentiality (AES-256-GCM, password not stored in file, wrong password cannot decrypt). <em>Obfuscate (No Password)</em> = obfuscation only (key embedded in file, anyone with the file can open it). Optional friction layers (Right-Click Block, Source Lock, Anti-iFrame) are <em>speed bumps, not walls</em> — they stop casual clicks but DevTools can still access code. Confidentiality = password strength. Pick the mode that matches what you actually need.
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap" id="mainWrap">
+
+  <div class="card-entry">
+    <div class="sec-label"><div class="sec-num" data-num="1">01</div><div class="sec-title">Source Input</div><div class="sec-line"></div></div>
+    <div class="card">
+      <div class="card-hd"><i class="fa-solid fa-code"></i> HTML Source Code <span class="pill" id="iSizePill">0 B</span></div>
+      <div class="field-wrap" style="padding-bottom:8px">
+        <textarea id="inputCode" aria-label="HTML source code" placeholder="&lt;!-- Paste your HTML source code here... --&gt;
+
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+  &lt;head&gt;&lt;title&gt;My Page&lt;/title&gt;&lt;/head&gt;
+  &lt;body&gt;&lt;h1&gt;Hello World&lt;/h1&gt;&lt;/body&gt;
+&lt;/html&gt;"></textarea>
+        <input type="file" id="fileInput" accept=".html,.htm,.txt">
+        <button class="upload-btn" onclick="document.getElementById('fileInput').click();playSound('click')"><i class="fa-solid fa-folder-open"></i> Upload HTML File</button>
+      </div>
+      <div class="stats-bar">
+        <div class="st"><div class="st-v" id="iCh">0</div><div class="st-l">Characters</div><div class="st-spark" id="sparkChars"></div></div>
+        <div class="st"><div class="st-v" id="iLn">0</div><div class="st-l">Lines</div><div class="st-spark" id="sparkLines"></div></div>
+        <div class="st"><div class="st-v" id="iSz">0 B</div><div class="st-l">Size</div><div class="st-spark" id="sparkSize"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-entry">
+    <div class="sec-label"><div class="sec-num" data-num="2">02</div><div class="sec-title">Access Control</div><div class="sec-line"></div></div>
+    <div class="card">
+      <div class="card-hd"><i class="fa-solid fa-key"></i> Protection Mode <span class="pill req" id="modePill">PASSWORD LOCK</span></div>
+
+      <div class="mode-select">
+        <button type="button" class="mode-btn active" id="modeBtnPw" onclick="switchMode('password')">
+          <i class="fa-solid fa-lock"></i>
+          <div>
+            <div class="mode-name">Password Lock</div>
+            <div class="mode-desc">Real confidentiality. Password not stored in file. Only someone with the password can open.</div>
+          </div>
+        </button>
+        <button type="button" class="mode-btn mode-auto" id="modeBtnAuto" onclick="switchMode('auto')">
+          <i class="fa-solid fa-lock-open"></i>
+          <div>
+            <div class="mode-name">Obfuscate (No Password)</div>
+            <div class="mode-desc">Obfuscation only. Key embedded. Anyone with the file can open. No confidentiality.</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="pw-section" id="pwPanel">
+        <div class="pw-input-wrap">
+          <input type="password" id="vpass" autocomplete="new-password" spellcheck="false" aria-label="Password" placeholder="Minimum 12 characters. Longer is stronger.">
+          <button type="button" class="pw-toggle" onclick="togglePwVis()" aria-label="Show or hide password"><i class="fa-solid fa-eye" id="pwEye"></i></button>
+        </div>
+        <div class="pw-input-wrap">
+          <input type="password" id="vpass2" autocomplete="new-password" spellcheck="false" aria-label="Confirm password" placeholder="Confirm password">
+          <span class="pw-match" id="pwMatch"></span>
+        </div>
+        <div class="pw-strength">
+          <span class="pw-strength-label" id="pwLabel">—</span>
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+          <span class="pw-bits" id="pwBits" title="Rough entropy estimate — not a guarantee. Common patterns are penalised.">~0 bits</span>
+        </div>
+      </div>
+
+      <div class="auto-panel hide" id="autoPanel">
+        <div class="auto-warning">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>No confidentiality in this mode.</strong>
+            A random 48-character key will be <em>embedded</em> in the output file (masked, not literal — but recoverable by anyone who reads the code). Anyone who receives this file can open it. This mode is for <em>hiding source from casual viewers</em>, not for protecting secrets.
+            <br><br>
+            <strong>Use Obfuscate (No Password) when:</strong> you want the output to open itself without a prompt, and you accept that anyone with the file can read the source.
+            <br><strong>Use Password Lock when:</strong> you actually need confidentiality. Wrong password cannot decrypt.
+          </div>
+        </div>
+      </div>
+
+      <div class="pw-section" style="padding-top:0">
+        <div class="pw-kdf ok" id="pwKdf"><i class="fa-solid fa-shield-halved"></i><span><strong>PBKDF2-SHA256 ready</strong> · 1.5M iterations · OWASP-compliant<br><small>Password Lock: 1.5M iterations. Runs entirely in your browser. Output is fully offline-safe.</small></span></div>
+        <div class="pw-warn" id="pwWarnPw">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>Password is NOT stored in the output.</strong> Lost password = lost file. Save it in a password manager before you encrypt. There is no recovery. Weak passwords (&lt; ~50 bits) are rejected at encrypt time; fair passwords require confirmation.
+          </div>
+        </div>
+        <div class="pw-warn auto hide" id="pwWarnAuto">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>Obfuscate (No Password) mode:</strong> the encryption key is embedded in the file. This is obfuscation, not confidentiality. Anyone with the file can decrypt.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-entry">
+    <div class="sec-label"><div class="sec-num" data-num="3">03</div><div class="sec-title">Optional Friction Layers</div><div class="sec-line"></div></div>
+    <div class="card">
+      <div class="card-hd"><i class="fa-solid fa-shield-halved"></i> Friction Layers <span class="cbadge" id="cbadge">0</span></div>
+      <div class="prot-list" id="plist"></div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn btn-enc" id="btnEncrypt" onclick="encryptCode()"><i class="fa-solid fa-bolt"></i> Encrypt with Password</button>
+    <button class="btn btn-cpy" onclick="copyOutput()"><i class="fa-solid fa-copy"></i> Copy</button>
+    <button class="btn btn-sv" onclick="downloadOutput()"><i class="fa-solid fa-download"></i> Save</button>
+  </div>
+
+  <div class="card-entry">
+    <div class="sec-label"><div class="sec-num" data-num="4">04</div><div class="sec-title">Generated Output</div><div class="sec-line"></div></div>
+    <div class="card">
+      <div class="card-hd"><i class="fa-solid fa-lock"></i> Output Result <span class="pill" id="activePill">0 active</span></div>
+      <div class="field-wrap" style="padding-bottom:0;position:relative">
+        <textarea class="output-ta" id="outputCode" aria-label="Generated output" placeholder="// Encrypted output will appear here after clicking Encrypt..." readonly></textarea>
+        <div class="output-scan-overlay" style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,31,31,0.012) 3px,rgba(255,31,31,0.012) 6px)"></div>
+      </div>
+      <div class="status-row" role="status" aria-live="polite">
+        <div class="sdot" id="sdot"></div><span id="stxt">Ready — paste HTML, choose a mode, then press Encrypt</span>
+        <span class="ssize" id="oSz"></span>
+        <div class="status-progress-bar" id="statusProgBar"></div>
+      </div>
+    </div>
+    <div class="out-action-row">
+      <button class="btn btn-dl" onclick="downloadOutput()"><i class="fa-solid fa-file-shield"></i> Download .HTML</button>
+      <button class="btn btn-prev" onclick="previewOutput()"><i class="fa-solid fa-eye"></i> Preview</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer-section">
+  <div class="footer-text">Powered by <span>Cyber Subba-X</span> · AES-256-GCM · PBKDF2 · <span>Your Mode, Your Choice</span></div>
+</div>
+
+<div class="preview-overlay" id="previewOverlay" onclick="closePreview(event)">
+  <div class="preview-modal">
+    <div class="preview-header">
+      <span class="preview-title"><i class="fa-solid fa-eye"></i> Live Preview</span>
+      <div class="preview-actions">
+        <button class="prev-btn" onclick="downloadOutput()"><i class="fa-solid fa-download"></i> Download</button>
+        <button class="prev-close" onclick="closePreviewDirect()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+    <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-popups" title="Preview"></iframe>
+    <div class="preview-bar"><span class="prev-dot ok"></span><span id="prevInfo">Live preview of encrypted HTML output</span></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ AMBIENT PARTICLES ═══════════════ */
+(function(){
+  const particlesContainer=document.getElementById('ambientParticles');
+  if(!particlesContainer) return;
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');p.className='ambient-particle';
+    p.style.cssText=`left:${Math.random()*100}%;--dur:${7+Math.random()*10}s;--del:${Math.random()*8}s;--drift:${(Math.random()-0.5)*60}px`;
+    particlesContainer.appendChild(p);
+  }
+})();
+
+/* ═══════════════ WELCOME & ENTRY ═══════════════ */
+(function(){
+  const WELCOME_KEY = 'rck_welcome_seen_v1';
+  let hasSeenWelcome = false;
+  try { hasSeenWelcome = localStorage.getItem(WELCOME_KEY) === '1'; } catch(e) { /* storage blocked */ }
+
+  const welcomeOverlay = document.getElementById('welcomeOverlay');
+  let savedScrollY = 0;
+
+  if (hasSeenWelcome) {
+    if (welcomeOverlay) welcomeOverlay.style.display = 'none';
+  } else {
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.classList.add('welcome-active');
+
+    const welcomeTitleEl=document.getElementById('welcomeTitle');
+    const welcomeSubEl=document.getElementById('welcomeSub');
+    const welcomeProgFill=document.getElementById('welcomeProgFill');
+    const welcomeStatusEl=document.getElementById('welcomeStatus');
+    const welcomeEnterBtn=document.getElementById('welcomeEnterBtn');
+    const brandName="RAJAN'S ENCRYPTER";
+    const stageMessages=['▸ Initializing secure environment...','▸ Loading encryption modules...','▸ Preparing PBKDF2 engine...','▸ Establishing secure channel...','▸ System ready.'];
+    let wCharIdx=0,wStageIdx=0,wProg=0;
+    const typeWelcomeTitle = function(){
+      if(wCharIdx<brandName.length){welcomeTitleEl.textContent=brandName.slice(0,wCharIdx+1);wCharIdx++;setTimeout(typeWelcomeTitle,60)}
+      else{startWelcomeProgress()}
+    };
+    const startWelcomeProgress = function(){
+      welcomeSubEl.textContent='Two Modes · Your Choice · AES-256-GCM';
+      const progInterval=setInterval(function(){
+        wProg+=Math.floor(Math.random()*5)+3;if(wProg>100)wProg=100;
+        welcomeProgFill.style.width=wProg+'%';
+        const newStage=Math.min(Math.floor(wProg/25),stageMessages.length-1);
+        if(newStage!==wStageIdx){wStageIdx=newStage;welcomeStatusEl.textContent=stageMessages[wStageIdx]}
+        if(wProg>=100){clearInterval(progInterval);welcomeStatusEl.textContent=stageMessages[stageMessages.length-1];welcomeEnterBtn.classList.add('ready')}
+      },160);
+    };
+    setTimeout(typeWelcomeTitle,300);
+  }
+
+  window.dismissWelcome=function(){
+    playSound('click');
+    try { localStorage.setItem(WELCOME_KEY, '1'); } catch(e) {}
+    if (welcomeOverlay) {
+      welcomeOverlay.style.opacity='0';
+      welcomeOverlay.style.transition='opacity 0.45s ease';
+      document.body.classList.remove('welcome-active');
+      window.scrollTo(0, savedScrollY);
+      setTimeout(function(){ welcomeOverlay.style.display='none'; }, 450);
+    }
+  };
+
+  const cardEntries=document.querySelectorAll('.main-wrap .card-entry');
+  if(typeof IntersectionObserver !== 'undefined'){
+    const cardObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){const el=entry.target;const idx=Array.from(cardEntries).indexOf(el);setTimeout(function(){el.classList.add('visible')},idx*60);cardObserver.unobserve(el)}
+      });
+    },{threshold:0.1});
+    cardEntries.forEach(c=>cardObserver.observe(c));
+  } else {
+    cardEntries.forEach(c=>c.classList.add('visible'));
+  }
+})();
+
+/* ═══════════════ AUDIO ═══════════════ */
+let audioCtx=null;
+function initAudio(){
+  try{const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return null;if(!audioCtx)audioCtx=new AudioCtor();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});return audioCtx}catch(e){return null}
+}
+function playSound(type){
+  try{
+    if(!initAudio())return;
+    const now=audioCtx.currentTime;
+    if(type==='toggle'){
+      const o1=audioCtx.createOscillator();const g1=audioCtx.createGain();
+      o1.type='sine';o1.frequency.setValueAtTime(1400,now);o1.frequency.exponentialRampToValueAtTime(900,now+0.05);
+      g1.gain.setValueAtTime(0.18,now);g1.gain.exponentialRampToValueAtTime(0.001,now+0.06);
+      o1.connect(g1);g1.connect(audioCtx.destination);o1.start(now);o1.stop(now+0.06);
+      const o2=audioCtx.createOscillator();const g2=audioCtx.createGain();
+      o2.type='sine';o2.frequency.setValueAtTime(2000,now+0.01);o2.frequency.exponentialRampToValueAtTime(1100,now+0.06);
+      g2.gain.setValueAtTime(0.14,now+0.01);g2.gain.exponentialRampToValueAtTime(0.001,now+0.07);
+      o2.connect(g2);g2.connect(audioCtx.destination);o2.start(now+0.01);o2.stop(now+0.07);
+    }else if(type==='click'){
+      const o=audioCtx.createOscillator();const g=audioCtx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(1800,now);o.frequency.exponentialRampToValueAtTime(1000,now+0.04);
+      g.gain.setValueAtTime(0.2,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.05);
+      o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+0.05);
+    }else if(type==='success'){
+      const o1=audioCtx.createOscillator();const g1=audioCtx.createGain();
+      o1.type='sine';o1.frequency.setValueAtTime(1000,now);o1.frequency.linearRampToValueAtTime(1600,now+0.08);
+      g1.gain.setValueAtTime(0.15,now);g1.gain.exponentialRampToValueAtTime(0.001,now+0.1);
+      o1.connect(g1);g1.connect(audioCtx.destination);o1.start(now);o1.stop(now+0.1);
+      const o2=audioCtx.createOscillator();const g2=audioCtx.createGain();
+      o2.type='sine';o2.frequency.setValueAtTime(1600,now+0.04);o2.frequency.linearRampToValueAtTime(2200,now+0.12);
+      g2.gain.setValueAtTime(0.12,now+0.04);g2.gain.exponentialRampToValueAtTime(0.001,now+0.14);
+      o2.connect(g2);g2.connect(audioCtx.destination);o2.start(now+0.04);o2.stop(now+0.14);
+    }
+  }catch(e){/* audio unavailable — silently ignore */}
+}
+window.playSound=playSound;
+
+/* ═══════════════ FILE UPLOAD ═══════════════ */
+document.getElementById('fileInput').addEventListener('change',function(e){
+  const input = e.target;
+  const f = input.files[0];
+  if(!f) return;
+  if(typeof CIPHER_CONFIG !== 'undefined' && f.size > CIPHER_CONFIG.maxSourceBytes){
+    toast('File exceeds the '+(CIPHER_CONFIG.maxSourceBytes/1048576)+' MB limit.','fa-circle-xmark','err');
+    input.value = '';
+    return;
+  }
+  const r=new FileReader();
+  r.onload=function(ev){
+    document.getElementById('inputCode').value=String(ev.target.result||'');
+    updateStats();
+    toast('File loaded: '+f.name,'fa-file-circle-check','success');
+    playSound('success');
+    input.value = '';
+  };
+  r.onerror=function(){
+    toast('Unable to read the selected file.','fa-circle-xmark','err');
+    input.value = '';
+  };
+  r.readAsText(f);
+});
+
+/* ═══════════════ MODE SELECTOR ═══════════════ */
+let currentMode = 'password';
+function switchMode(mode){
+  if(mode === currentMode) return;
+  currentMode = mode;
+  const pwPanel = document.getElementById('pwPanel');
+  const autoPanel = document.getElementById('autoPanel');
+  const btnPw = document.getElementById('modeBtnPw');
+  const btnAuto = document.getElementById('modeBtnAuto');
+  const pill = document.getElementById('modePill');
+  const warnPw = document.getElementById('pwWarnPw');
+  const warnAuto = document.getElementById('pwWarnAuto');
+  if(mode === 'password'){
+    pwPanel.classList.remove('hide');
+    autoPanel.classList.add('hide');
+    btnPw.classList.add('active');
+    btnAuto.classList.remove('active');
+    pill.textContent = 'PASSWORD LOCK';
+    pill.className = 'pill req';
+    warnPw.classList.remove('hide');
+    warnAuto.classList.add('hide');
+  } else {
+    pwPanel.classList.add('hide');
+    autoPanel.classList.remove('hide');
+    btnPw.classList.remove('active');
+    btnAuto.classList.add('active');
+    pill.textContent = 'OBFUSCATE';
+    pill.className = 'pill auto';
+    warnPw.classList.add('hide');
+    warnAuto.classList.remove('hide');
+  }
+  updateEncryptButton();
+  updateKdfDisplay();
+  playSound('toggle');
+}
+window.switchMode = switchMode;
+
+function updateEncryptButton(){
+  const btn = document.getElementById('btnEncrypt');
+  if(!btn) return;
+  if(currentMode === 'password'){
+    btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Encrypt with Password';
+  } else {
+    btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Obfuscate (No Password)';
+  }
+}
+
+function updateKdfDisplay(){
+  const el = document.getElementById('pwKdf');
+  if(!el) return;
+  const isAuto = currentMode === 'auto';
+  const itersStr = isAuto ? '100k' : '1.5M';
+  el.className = 'pw-kdf ok';
+  el.innerHTML = '<i class="fa-solid fa-shield-halved"></i><span><strong>PBKDF2-SHA256 ready</strong> · ' + itersStr + ' iterations' + (isAuto ? '' : ' · OWASP-compliant') + '<br><small>' + (isAuto ? 'Obfuscate: key is embedded, so KDF cost is purely UX. 100k is fast and sufficient here.' : 'Password Lock: 1.5M iterations. Runs entirely in your browser. Output is fully offline-safe.') + '</small></span>';
+}
+
+/* ═══════════════ PASSWORD UX ═══════════════ */
+const COMMON_WORDS = new Set([
+  'password','passw0rd','pass','qwerty','qwerty123','123456','12345678','123456789','1234567890',
+  '111111','admin','administrator','letmein','welcome','welcome1','iloveyou','monkey','dragon',
+  'sunshine','princess','football','baseball','abc123','password1','password123','123123',
+  '1qaz2wsx','zaq12wsx','000000','0123456789','changeme','secret','letmein123','freedom',
+  'whatever','trustno1','starwars','master','shadow','superman','batman','qazwsx','q1w2e3r4',
+  'test','test123','guest','root','toor','login','access','hello','hello123','welcome123'
+]);
+
+function pwStrength(pw){
+  if(!pw) return {bits: 0, label: 'none'};
+
+  let charset = 0;
+  if(/[a-z]/.test(pw)) charset += 26;
+  if(/[A-Z]/.test(pw)) charset += 26;
+  if(/[0-9]/.test(pw)) charset += 10;
+  if(/[^a-zA-Z0-9]/.test(pw)) charset += 33;
+  const perChar = Math.log2(charset || 26);
+  let bits = pw.length * perChar;
+
+  const repeatMatches = pw.match(/(.)\1{2,}/g);
+  if(repeatMatches){
+    for(const m of repeatMatches){
+      bits -= (m.length - 1) * perChar;
+    }
+  }
+
+  let seqRuns = 0;
+  let i = 0;
+  while(i < pw.length - 2){
+    const c1 = pw.charCodeAt(i);
+    const c2 = pw.charCodeAt(i+1);
+    const c3 = pw.charCodeAt(i+2);
+    if((c2 === c1 + 1 && c3 === c2 + 1) || (c2 === c1 - 1 && c3 === c2 - 1)){
+      let runLen = 3;
+      let j = i + 3;
+      while(j < pw.length){
+        const prev = pw.charCodeAt(j-1);
+        const cur = pw.charCodeAt(j);
+        if((c2 === c1 + 1 && cur === prev + 1) || (c2 === c1 - 1 && cur === prev - 1)){
+          runLen++;
+          j++;
+        } else break;
+      }
+      seqRuns += runLen - 2;
+      i = j;
+    } else {
+      i++;
+    }
+  }
+  if(seqRuns > 0){
+    bits -= seqRuns * perChar * 1.5;
+  }
+
+  const lower = pw.toLowerCase();
+  const stripped = lower.replace(/[\d\W]+$/g, '');
+  if(COMMON_WORDS.has(lower) || (stripped.length > 0 && COMMON_WORDS.has(stripped))){
+    bits = Math.min(bits, 25);
+  }
+
+  bits = Math.max(0, Math.floor(bits));
+
+  let label;
+  if(bits < 50) label = 'weak';
+  else if(bits < 70) label = 'fair';
+  else if(bits < 100) label = 'good';
+  else label = 'strong';
+
+  return {bits, label};
+}
+
+const pwInput = document.getElementById('vpass');
+const pwInput2 = document.getElementById('vpass2');
+pwInput.addEventListener('input', function(){ updatePwStrength(); checkPwMatch(); });
+pwInput2.addEventListener('input', checkPwMatch);
+
+function updatePwStrength(){
+  const pw = pwInput.value;
+  const s = pwStrength(pw);
+  const fill = document.getElementById('pwFill');
+  const label = document.getElementById('pwLabel');
+  const bits = document.getElementById('pwBits');
+  const pct = Math.min(100, (s.bits / 130) * 100);
+  const colors = {none:'var(--text-muted)', weak:'var(--accent-red)', fair:'var(--accent-amber)', good:'var(--accent-gold)', strong:'var(--accent-green)'};
+  fill.style.width = pct + '%';
+  fill.style.background = colors[s.label];
+  label.textContent = s.label === 'none' ? '—' : s.label;
+  label.style.color = colors[s.label];
+  bits.textContent = '~' + s.bits + ' bits';
+  pwInput.className = s.label === 'none' ? '' : ('pw-' + s.label);
+}
+function checkPwMatch(){
+  const a = pwInput.value, b = pwInput2.value;
+  const indicator = document.getElementById('pwMatch');
+  if(!b) { indicator.textContent = ''; indicator.className = 'pw-match'; return; }
+  if(a === b) { indicator.innerHTML = '<i class="fa-solid fa-check"></i>'; indicator.className = 'pw-match ok'; }
+  else { indicator.innerHTML = '<i class="fa-solid fa-xmark"></i>'; indicator.className = 'pw-match bad'; }
+}
+function togglePwVis(){
+  const isPw = pwInput.type === 'password';
+  pwInput.type = isPw ? 'text' : 'password';
+  pwInput2.type = isPw ? 'text' : 'password';
+  document.getElementById('pwEye').className = isPw ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  playSound('click');
+}
+window.togglePwVis = togglePwVis;
+updatePwStrength();
+
+/* ═══════════════ PROTECTION MODULES ═══════════════ */
+const PROTS=[
+  {id:'base64',icon:'fa-font',name:'Base64 Encode',desc:'Outer encoding layer — not encryption. Mutually exclusive with HEX.'},
+  {id:'hex',icon:'fa-hashtag',name:'HEX Encode',desc:'Outer encoding layer — not encryption. Mutually exclusive with Base64.'},
+  {id:'rightclick',icon:'fa-computer-mouse',name:'Right-Click Block',desc:'Discourage casual context-menu access'},
+  {id:'iframe',icon:'fa-object-group',name:'Anti-iFrame',desc:'Block embedded rendering attempts'},
+  {id:'sourcelock',icon:'fa-shield-halved',name:'Source Lock',desc:'Block common source-view shortcuts'},
+  {id:'expiry',icon:'fa-hourglass-half',name:'Expiry Date',desc:'Enforced by the viewer\'s clock — change the clock to bypass. Tampering is caught by AEAD.',field:{label:'Expires',type:'date',ph:'',fid:'vexpiry'}}
+];
+const plist=document.getElementById('plist');
+PROTS.forEach(p=>{
+  const div=document.createElement('div');div.className='prot-item';div.id='item-'+p.id;
+  div.innerHTML=`<div class="prot-row" onclick="toggleProt('${p.id}')"><div class="p-icon"><i class="fa-solid ${p.icon}"></i></div><div class="p-info"><div class="p-name">${p.name}</div><div class="p-desc">${p.desc}</div></div><label class="tog" onclick="event.stopPropagation()"><input type="checkbox" id="p-${p.id}" onchange="onTog('${p.id}')"><span class="tog-tr"></span></label></div>${p.field?`<div class="prot-field" id="f-${p.id}"><span class="fl">${p.field.label}:</span><input class="fi" id="${p.field.fid}" type="${p.field.type}" placeholder="${p.field.ph}"></div>`:''}`;
+  plist.appendChild(div);
+});
+const dd=new Date();dd.setDate(dd.getDate()+30);
+const ve=document.getElementById('vexpiry');if(ve)ve.value=dd.toISOString().split('T')[0];
+
+function toggleProt(id){const cb=document.getElementById('p-'+id);cb.checked=!cb.checked;onTog(id)}
+function onTog(id){
+  const cb=document.getElementById('p-'+id);
+  const item=document.getElementById('item-'+id);
+  const wasOn=item.classList.contains('on');
+  if(cb.checked && (id === 'base64' || id === 'hex')){
+    const other = id === 'base64' ? 'hex' : 'base64';
+    const otherCb = document.getElementById('p-' + other);
+    if(otherCb && otherCb.checked){
+      otherCb.checked = false;
+      const otherItem = document.getElementById('item-' + other);
+      if(otherItem){ otherItem.classList.remove('on'); const otherF = document.getElementById('f-' + other); if(otherF) otherF.classList.remove('show'); }
+      toast('Base64 and HEX are mutually exclusive — ' + other.toUpperCase() + ' disabled.','fa-triangle-exclamation','warn');
+    }
+  }
+  item.classList.toggle('on',cb.checked);
+  const f=document.getElementById('f-'+id);if(f)f.classList.toggle('show',cb.checked);
+  const pIcon=item.querySelector('.p-icon');
+  if(pIcon&&cb.checked&&!wasOn){pIcon.style.transition='transform 0.5s var(--ease-spring)';pIcon.style.transform='rotateY(360deg)';setTimeout(()=>{pIcon.style.transition='';pIcon.style.transform=''},500)}
+  playSound('toggle');
+  recount();
+}
+function recount(){
+  const n=plist.querySelectorAll('input:checked').length;
+  const badge=document.getElementById('cbadge');
+  const oldN=parseInt(badge.textContent)||0;
+  badge.textContent=n;document.getElementById('activePill').textContent=n+' active';
+  if(n!==oldN){badge.style.transform='scale(1.35)';badge.style.color='#fff';setTimeout(()=>{badge.style.transform='';badge.style.color=''},200)}
+}
+
+/* ═══════════════ STATS ═══════════════ */
+document.getElementById('inputCode').addEventListener('input',function(){updateStats()});
+function updateStats(){
+  const v=document.getElementById('inputCode').value;
+  const b=new Blob([v]).size;const ch=v.length;const ln=v?v.split('\n').length:0;
+  animateValue('iCh',ch);animateValue('iLn',ln);animateSizeValue('iSz',b);
+  document.getElementById('iSizePill').textContent=fb(b);
+  document.getElementById('sparkChars').style.width=Math.min(100,(ch/10000)*100)+'%';
+  document.getElementById('sparkLines').style.width=Math.min(100,(ln/500)*100)+'%';
+  document.getElementById('sparkSize').style.width=Math.min(100,(b/512000)*100)+'%';
+  const sizeEl=document.getElementById('iSz');
+  if(b<51200)sizeEl.style.color='var(--crimson-bright)';else if(b<204800)sizeEl.style.color='var(--accent-amber)';else sizeEl.style.color='var(--accent-red)';
+}
+function animateValue(elId,target){
+  const el=document.getElementById(elId);
+  const current=parseInt(el.textContent.replace(/,/g,''))||0;
+  if(current===target){el.textContent=target.toLocaleString();return}
+  const duration=350;const start=performance.now();
+  function step(ts){const p=Math.min(1,(ts-start)/duration);const eased=1-Math.pow(1-p,3);const val=Math.round(current+(target-current)*eased);el.textContent=val.toLocaleString();if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+function animateSizeValue(elId,target){
+  const el=document.getElementById(elId);
+  const currentBytes=parseFloat(el.getAttribute('data-bytes')||0);
+  if(Math.abs(currentBytes-target)<10){el.textContent=fb(target);el.setAttribute('data-bytes',target);return}
+  const duration=350;const start=performance.now();
+  function step(ts){const p=Math.min(1,(ts-start)/duration);const eased=1-Math.pow(1-p,3);const val=Math.round(currentBytes+(target-currentBytes)*eased);el.textContent=fb(val);el.setAttribute('data-bytes',val);if(val<51200)el.style.color='var(--crimson-bright)';else if(val<204800)el.style.color='var(--accent-amber)';else el.style.color='var(--accent-red)';if(p<1)requestAnimationFrame(step)}
+  requestAnimationFrame(step);
+}
+function fb(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';return (b/1048576).toFixed(1)+' MB'}
+
+/* ═══════════════ CRYPTOGRAPHIC ENGINE · PBKDF2 + AES-256-GCM ═══════════════ */
+const CIPHER_CONFIG = Object.freeze({
+  format: "RCK",
+  version: 7,
+  pbkdf2Iterations: 1500000,
+  autoOpenIterations: 100000,
+  masterSaltBytes: 32,
+  layerSaltBytes: 16,
+  ivBytes: 12,
+  tagLength: 128,
+  maxSourceBytes: 20 * 1024 * 1024,
+  maxEnvelopeBytes: 24 * 1024 * 1024
+});
+const B64_STD = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+function randomBytes(length){
+  if(!globalThis.crypto || !globalThis.crypto.getRandomValues)
+    throw new Error("A cryptographically secure random generator is unavailable. Use a modern browser.");
+  return crypto.getRandomValues(new Uint8Array(length));
+}
+function bytesToB64(bytes){
+  let binary = "";
+  const chunk = 0x8000;
+  for(let i=0;i<bytes.length;i+=chunk)
+    binary += String.fromCharCode(...bytes.subarray(i, Math.min(i+chunk, bytes.length)));
+  return btoa(binary);
+}
+function b64ToBytes(value){
+  if(typeof value !== "string" || value.length > CIPHER_CONFIG.maxEnvelopeBytes*2 ||
+     !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value))
+    throw new Error("The protected file contains invalid encoded data.");
+  const binary = atob(value);
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+function randomToken(length){
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const limit = 256 - (256 % alphabet.length);
+  let result = "";
+  while(result.length < length){
+    const batch = randomBytes(Math.max(16, Math.ceil((length - result.length) * 1.2)));
+    for(const byte of batch){
+      if(byte < limit){
+        result += alphabet[byte % alphabet.length];
+        if(result.length === length) break;
+      }
+    }
+  }
+  return result;
+}
+
+function prng(seed){
+  let x = (seed >>> 0) || 0x9e3779b9;
+  return function(){
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5;  x >>>= 0;
+    return x >>> 0;
+  };
+}
+function shuffledAlphabet(seed){
+  const r = prng(seed), a = B64_STD.split("");
+  for(let i=a.length-1;i>0;i--){
+    const j = r() % (i+1);
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a.join("");
+}
+function seed32(){
+  return randomBytes(4).reduce((acc,b,i)=>acc|(b<<(i*8)),0) >>> 0 || 1;
+}
+
+function packEnvelope(envelope){
+  const bytes  = new TextEncoder().encode(JSON.stringify(envelope));
+  const seed   = seed32();
+  const rnd    = prng(seed);
+  const masked = new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++) masked[i] = bytes[i] ^ (rnd() & 0xff);
+
+  const std   = bytesToB64(masked);
+  const alpha = shuffledAlphabet(seed ^ 0x5bf03635);
+  let custom  = "";
+  for(let i=0;i<std.length;i++){
+    const c = std[i];
+    if(c === "="){ custom += "="; continue; }
+    custom += alpha[B64_STD.indexOf(c)];
+  }
+
+  const chunks = [];
+  let pos = 0;
+  while(pos < custom.length){
+    const len = 48 + (rnd() % 48);
+    chunks.push(custom.slice(pos, pos + len));
+    pos += len;
+  }
+  const order = chunks.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){
+    const j = rnd() % (i+1);
+    const t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  return { s: seed, p: order, f: order.map(i => chunks[i]) };
+}
+function packSecret(value){
+  const bytes = new TextEncoder().encode(value);
+  const seed  = seed32();
+  const rnd   = prng(seed);
+  const d     = new Array(bytes.length);
+  for(let i=0;i<bytes.length;i++) d[i] = bytes[i] ^ (rnd() & 0xff);
+  return { s: seed, d };
+}
+async function deflateRaw(bytes){
+  if(typeof CompressionStream === "undefined") return null;
+  try{
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }catch(e){ return null; }
+}
+async function deriveMasterKey(password, masterSalt, iterations){
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name:"PBKDF2", salt: masterSalt, iterations, hash:"SHA-256" },
+    material, 256);
+  return crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
+}
+function layerInfo(layer, expiry){
+  return new TextEncoder().encode(["RCK", CIPHER_CONFIG.version, layer, String(expiry || 0)].join("|"));
+}
+function layerAad(expiry, layer){
+  return new TextEncoder().encode(["RCK", CIPHER_CONFIG.version, String(expiry || 0), layer].join("|"));
+}
+async function deriveLayerKey(master, salt, layer, expiry){
+  return crypto.subtle.deriveKey(
+    { name:"HKDF", hash:"SHA-256", salt, info: layerInfo(layer, expiry) },
+    master, { name:"AES-GCM", length:256 }, false, ["encrypt"]);
+}
+async function encryptPayload(plainBytes, password, expiry, iterations, onProgress){
+  if(!(plainBytes instanceof Uint8Array)) throw new Error("Invalid source data.");
+  if(plainBytes.byteLength > CIPHER_CONFIG.maxSourceBytes)
+    throw new Error("Source is larger than the 20 MB supported limit.");
+
+  let payload = plainBytes, z = 0;
+  const compressed = await deflateRaw(plainBytes);
+  if(compressed && compressed.byteLength < plainBytes.byteLength * 0.92){ payload = compressed; z = 1; }
+
+  const head = randomBytes(8), tail = randomBytes(8);
+  const framed = new Uint8Array(4 + 8 + payload.length + 8);
+  new DataView(framed.buffer).setUint32(0, payload.length, false);
+  framed.set(head, 4);
+  framed.set(payload, 12);
+  framed.set(tail, 12 + payload.length);
+
+  const masterSalt = randomBytes(CIPHER_CONFIG.masterSaltBytes);
+  if(typeof onProgress === "function")
+    onProgress(1, 3, "Deriving master key (PBKDF2-SHA256, " + iterations.toLocaleString() + " iterations) — this may take a few seconds on mobile…");
+  await new Promise(r => setTimeout(r, 0));
+  const master = await deriveMasterKey(password, masterSalt, iterations);
+
+  const layer = "L1";
+  if(typeof onProgress === "function")
+    onProgress(2, 3, "Deriving key via HKDF…");
+  await new Promise(r => setTimeout(r, 0));
+
+  const salt = randomBytes(CIPHER_CONFIG.layerSaltBytes);
+  const iv   = randomBytes(CIPHER_CONFIG.ivBytes);
+  const key  = await deriveLayerKey(master, salt, layer, expiry);
+
+  if(typeof onProgress === "function")
+    onProgress(3, 3, "Applying AES-256-GCM encryption…");
+
+  const cipher = await crypto.subtle.encrypt(
+    { name:"AES-GCM", iv, additionalData: layerAad(expiry, layer), tagLength: CIPHER_CONFIG.tagLength },
+    key, framed);
+  const ct = new Uint8Array(cipher);
+
+  return {
+    f: CIPHER_CONFIG.format, v: CIPHER_CONFIG.version,
+    k: "PBKDF2+HKDF",
+    c: "AES-256-GCM",
+    it: iterations,
+    x: expiry || 0,
+    z,
+    ms: bytesToB64(masterSalt),
+    L: [{ l: layer, s: bytesToB64(salt), v: bytesToB64(iv), c: bytesToB64(ct) }]
+  };
+}
+
+/* Escape a JSON string for embedding in an inline <script>:
+   `<` must never appear (could close the tag), and U+2028/U+2029 are
+   line terminators in older JS engines. Escaping all three is cheap and
+   guarantees no payload can break the wrapper. */
+function escJsonForScript(jsonStr){
+  return jsonStr
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function buildSecureWrapper(envelope, options, embeddedPassword){
+  const packed = packEnvelope(envelope);
+  const secret = embeddedPassword ? packSecret(embeddedPassword) : null;
+  const H = { rc: !!options.rightclick, sl: !!options.sourceLock, fr: !!options.frame };
+  const P = escJsonForScript(JSON.stringify(packed));
+  const Q = secret ? escJsonForScript(JSON.stringify(secret)) : null;
+  const Hj = escJsonForScript(JSON.stringify(H));
+
+  /* Truth-in-comment: this is the only place in the generated file that
+     explains the security model in plain language. It reflects what the
+     file actually is — no marketing, no exaggeration. */
+  const isObfuscateMode = !!embeddedPassword;
+  const securityComment = isObfuscateMode
+    ? `<!--
+  Security-Model: Obfuscate (No Password)
+  Cipher: AES-256-GCM (256-bit key, 128-bit auth tag)
+  KDF: PBKDF2-SHA256 (100k iterations) + HKDF-SHA256
+  The 48-character password is EMBEDDED IN THIS FILE (XOR-masked).
+  Anyone with this file can decrypt it. Obfuscation, NOT confidentiality.
+-->`
+    : `<!--
+  Security-Model: Password Lock
+  Cipher: AES-256-GCM (256-bit key, 128-bit auth tag)
+  KDF: PBKDF2-SHA256 (1.5M iterations) + HKDF-SHA256
+  Password is NOT stored in this file. Without it, decryption is infeasible.
+  Obfuscation layers (XOR masking, base64 shuffle, anti-debug guards) are cosmetic.
+-->`;
+
+  return `<!doctype html>
+${securityComment}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Protected Content</title>
+<style>
+html,body{margin:0;min-height:100%;background:#070a09;color:#e8f0ed;font:15px system-ui,sans-serif}
+#g{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+#p{width:min(360px,100%);padding:30px;box-sizing:border-box;background:#101614;border:1px solid #33433d;border-radius:12px;text-align:center;box-shadow:0 18px 60px #0008}
+#p h1{font-size:19px;margin:0 0 8px}#p p{font-size:13px;color:#a6b6ae;line-height:1.5}
+#w{box-sizing:border-box;width:100%;padding:13px;border:1px solid #3f5149;border-radius:7px;background:#070d0b;color:#fff;font:inherit;outline:none}
+#w:focus{border-color:#5eead4}#b{width:100%;margin-top:12px;padding:13px;border:0;border-radius:7px;background:#5eead4;color:#052019;font-weight:700;cursor:pointer}
+#b:disabled{opacity:.65;cursor:wait}#e{min-height:18px;color:#ff8d83;font-size:12px;margin-top:10px}#f{font-size:10px;color:#6f8178;margin-top:18px}
+</style></head><body><main id="g"><section id="p"><h1>Protected Content</h1><p id="h">Enter the password to decrypt and view this page.</p><input id="w" type="password" autocomplete="current-password" placeholder="Password"><button id="b" type="button">Unlock</button><div id="e" role="alert" aria-live="polite"></div><div id="f">AES-256-GCM · PBKDF2 · HKDF</div></section></main>
+<script>
+(function(){
+"use strict";
+var _K="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+var _P=${P};
+var _Q=${Q};
+var _H=${Hj};
+function _r(s){var x=(s>>>0)||0x9e3779b9;return function(){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x>>>0}}
+function _a(s){var r=_r(s),i,j,t,a=_K.split("");for(i=a.length-1;i>0;i--){j=r()%(i+1);t=a[i];a[i]=a[j];a[j]=t}return a.join("")}
+function _u(){var P=_P,r=_r(P.s),al=_a(P.s^0x5bf03635),ch=new Array(P.p.length),i,c,std="";for(i=0;i<P.p.length;i++)ch[P.p[i]]=P.f[i];var cu=ch.join("");for(i=0;i<cu.length;i++){c=cu[i];std+=(c==="=")?"=":_K[al.indexOf(c)]}var b=atob(std),u=new Uint8Array(b.length);for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);for(i=0;i<u.length;i++)u[i]^=(r()&255);return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(u))}
+function _q(){if(!_Q)return null;var r=_r(_Q.s),u=new Uint8Array(_Q.d.length),i;for(i=0;i<u.length;i++)u[i]=_Q.d[i]^(r()&255);return new TextDecoder("utf-8",{fatal:true}).decode(u)}
+function _8(s){if(typeof s!=="string"||!s.length||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))throw new Error("x");var b=atob(s),u=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function _w(){try{document.documentElement.innerHTML="<body></body>"}catch(e){}}
+function _attachGuards(){
+  if(_H.rc)document.addEventListener("contextmenu",function(e){e.preventDefault()});
+  if(_H.sl)document.addEventListener("keydown",function(e){if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&["I","J","C"].indexOf(e.key.toUpperCase())>=0)||(e.ctrlKey&&e.key.toLowerCase()==="u")){e.preventDefault();e.stopPropagation()}},true);
+}
+if(_H.fr&&(function(){try{return window.top!==window.self}catch(e){return true}})()){_w();throw new Error("embed")}
+_attachGuards();
+async function _deriveMaster(pw, salt, it){
+  var mat=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  var bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:salt,iterations:it,hash:"SHA-256"},mat,256);
+  return crypto.subtle.importKey("raw",bits,"HKDF",false,["deriveKey"]);
+}
+async function _d(pw){
+ if(!globalThis.crypto||!crypto.subtle)throw new Error("webcrypto");
+ var E=_u();
+ if(E.f!=="RCK"||(E.v!==6&&E.v!==7)||E.c!=="AES-256-GCM")throw new Error("fmt");
+ if(E.k!=="PBKDF2+HKDF")throw new Error("kdf");
+ if(!Number.isInteger(E.it)||E.it<100000||E.it>5000000)throw new Error("it");
+ if(!Number.isInteger(E.x)||E.x<0)throw new Error("md");
+ if(E.x){if(Date.now()>E.x)throw new Error("exp")}
+ if(E.z!==0&&E.z!==1)throw new Error("z");
+ if(!Array.isArray(E.L)||E.L.length!==1)throw new Error("L");
+ var ms=_8(E.ms);
+ if(ms.length!==32)throw new Error("ms");
+ var master=await _deriveMaster(pw,ms,E.it);
+ var L=E.L[0];
+ if(!L||typeof L.l!=="string")throw new Error("L");
+ var salt=_8(L.s),iv=_8(L.v),ct=_8(L.c);
+ if(salt.length!==16||iv.length!==12||ct.length<16)throw new Error("sz");
+ var info=new TextEncoder().encode(["RCK",E.v,L.l,String(E.x||0)].join("|"));
+ var aad=new TextEncoder().encode(["RCK",E.v,String(E.x||0),L.l].join("|"));
+ var key=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:salt,info:info},master,{name:"AES-GCM",length:256},false,["decrypt"]);
+ var data=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:iv,additionalData:aad,tagLength:128},key,ct));
+ var dv=new DataView(data.buffer,data.byteOffset,data.byteLength);
+ var len=dv.getUint32(0,false);
+ if(20+len!==data.length)throw new Error("fr");
+ var pl=data.slice(12,12+len);
+ if(E.z){if(typeof DecompressionStream==="undefined")throw new Error("dz");pl=new Uint8Array(await new Response(new Blob([pl]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+ return new TextDecoder("utf-8",{fatal:true}).decode(pl);
+}
+var inp=document.getElementById("w"),btn=document.getElementById("b"),err=document.getElementById("e");
+async function _run(){
+ if(btn.disabled)return;
+ btn.disabled=true;btn.textContent="Decrypting…";err.textContent="";
+ try{
+  var pw=_q();
+  if(pw===null)pw=inp.value;
+  if(!pw)throw new Error("pw");
+  var out=await _d(pw);
+  document.open();document.write(out);document.close();
+  _attachGuards();
+ }catch(e){
+  err.textContent="Unable to unlock. Check the password or file integrity.";
+  if(inp && inp.offsetParent){inp.value="";inp.focus()}
+  btn.disabled=false;btn.textContent=_Q!==null?"Retry":"Unlock";
+ }
+}
+btn.addEventListener("click",_run);
+inp.addEventListener("keydown",function(e){if(e.key==="Enter")_run()});
+if(_Q!==null){
+ var h=document.getElementById("h");
+ if(h)h.textContent="Opening protected content…";
+ inp.style.display="none";
+ btn.textContent="Open";
+ _run();
+} else {
+ setTimeout(function(){if(inp && inp.offsetParent)inp.focus()},100);
+}
+})();
+<\/script></body></html>`;
+}
+
+function wrapEncodedOutput(output,kind){
+  const bytes=new TextEncoder().encode(output);
+  if(kind==="base64"){
+    const encoded=bytesToB64(bytes);
+    return '<!doctype html><meta charset="utf-8"><script>try{var b=atob('+JSON.stringify(encoded)+'),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);document.open();document.write(new TextDecoder("utf-8",{fatal:true}).decode(u));document.close()}catch(e){(document.body||document.documentElement).textContent="Unable to open encoded file."}<\/script>';
+  }
+  if(kind==="hex"){
+    const encoded=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+    return '<!doctype html><meta charset="utf-8"><script>try{var h='+JSON.stringify(encoded)+',a=new Uint8Array(h.length/2);for(var i=0;i<a.length;i++)a[i]=parseInt(h.slice(i*2,i*2+2),16);document.open();document.write(new TextDecoder("utf-8",{fatal:true}).decode(a));document.close()}catch(e){(document.body||document.documentElement).textContent="Unable to open encoded file."}<\/script>';
+  }
+  return output;
+}
+function on(id){const el=document.getElementById('p-'+id);return !!(el&&el.checked)}
+function gv(id){return(document.getElementById(id)||{}).value||''}
+function setStatus(type,msg){
+  const dot=document.getElementById('sdot');if(dot)dot.className='sdot'+(type?' '+type:'');
+  const el=document.getElementById('stxt');if(el)el.textContent=msg;
+}
+function updateEncryptionProgress(percent,message){
+  const value=Math.max(0,Math.min(100,Math.round(percent)));
+  const text=document.getElementById('encProgress');
+  const fill=document.getElementById('loaderProgFill');
+  const status=document.getElementById('statusProgBar');
+  if(text) text.textContent=value+'%';
+  if(fill) fill.style.width=value+'%';
+  if(status) status.style.width=value+'%';
+  if(message){const st=document.getElementById('loaderSubText');if(st)st.textContent=String(message||'')}
+}
+async function encryptCode(){
+  const btn=document.getElementById('btnEncrypt');
+  const input=document.getElementById('inputCode');
+  const outputEl=document.getElementById('outputCode');
+  const sizeEl=document.getElementById('oSz');
+  const loader=document.getElementById('encLoaderOverlay');
+  const progFill=document.getElementById('loaderProgFill');
+  const statusProgBar=document.getElementById('statusProgBar');
+  const stageText=document.getElementById('loaderStageText');
+
+  if(!btn||!input||!outputEl){console.error('Encryption UI is incomplete.');return}
+  if(btn.disabled)return;
+
+  const source=input.value||'';
+  if(!source.trim()){toast('Please paste HTML source code first','fa-triangle-exclamation','warn');return}
+  if(!globalThis.crypto||!globalThis.crypto.subtle){
+    toast('Web Crypto requires a supported secure browser context (HTTPS or localhost).','fa-circle-xmark','err');
+    setStatus('','Web Crypto unavailable');return;
+  }
+
+  const sourceBytes = new Blob([source]).size;
+  if(sourceBytes > CIPHER_CONFIG.maxSourceBytes){
+    toast('Source exceeds the ' + (CIPHER_CONFIG.maxSourceBytes/1048576) + ' MB supported limit.','fa-circle-xmark','err');
+    setStatus('','Source exceeds size limit');
+    return;
+  }
+
+  let effectivePassword, embeddedPassword;
+  if(currentMode === 'password'){
+    const pw1 = gv('vpass');
+    const pw2 = gv('vpass2');
+    if(!pw1 || pw1.length < 12){
+      toast('Password is required — minimum 12 characters.','fa-key','warn');
+      pwInput.focus(); return;
+    }
+    if(pw1 !== pw2){
+      toast('Passwords do not match.','fa-key','warn');
+      pwInput2.focus(); return;
+    }
+    /* Refuse weak passwords outright; require confirmation for fair ones.
+       The password is the only thing protecting the file — enforce it. */
+    const strength = pwStrength(pw1);
+    if(strength.label === 'weak'){
+      toast('Password is too weak (~' + strength.bits + ' bits, minimum 50). Use a longer password or mix character types.','fa-key','err');
+      pwInput.focus(); return;
+    }
+    if(strength.label === 'fair'){
+      const proceed = confirm(
+        'Password strength: fair (~' + strength.bits + ' bits).\n\n' +
+        'This password is the only thing protecting your file. A determined attacker ' +
+        'with this file can brute-force a fair password offline given enough time.\n\n' +
+        'Continue anyway?'
+      );
+      if(!proceed){ pwInput.focus(); return; }
+    }
+    effectivePassword = pw1;
+    embeddedPassword = null;
+  } else {
+    effectivePassword = randomToken(48);
+    embeddedPassword = effectivePassword;
+  }
+
+  const iterations = currentMode === 'password' ? CIPHER_CONFIG.pbkdf2Iterations : CIPHER_CONFIG.autoOpenIterations;
+
+  btn.disabled=true;
+  outputEl.value='';
+  if(sizeEl)sizeEl.textContent='0 B';
+  setStatus('go','Preparing cryptographic protection…');
+
+  let loaderShown=false;
+  try{
+    if(loader){loader.classList.add('active');loaderShown=true}
+    updateEncryptionProgress(2,'Starting secure encryption…');
+
+    const expiryValue=on('expiry')?gv('vexpiry'):'';
+    if(on('expiry')&&!expiryValue)throw new Error('Choose an expiry date or switch off Expiry Date.');
+    let expiry=0;
+    if(expiryValue){
+      const parsed=new Date(expiryValue+'T23:59:59.999');
+      expiry=parsed.getTime();
+      if(!Number.isFinite(expiry)||expiry<=Date.now())throw new Error('Choose an expiry date in the future.');
+    }
+
+    const plainBytes=new TextEncoder().encode(source);
+    if(plainBytes.byteLength>CIPHER_CONFIG.maxSourceBytes){
+      throw new Error('Source exceeds the '+(CIPHER_CONFIG.maxSourceBytes/1048576)+' MB supported limit.');
+    }
+
+    updateEncryptionProgress(8,'Validating source and preparing cryptographic parameters…');
+    await new Promise(resolve=>setTimeout(resolve,0));
+
+    const envelope=await encryptPayload(plainBytes,effectivePassword,expiry,iterations,(step,total,message)=>{
+      const base=10+(step/total)*55;
+      updateEncryptionProgress(base,message);
+    });
+
+    updateEncryptionProgress(72,'Building authenticated decryption wrapper…');
+    await new Promise(resolve=>setTimeout(resolve,0));
+
+    let output=buildSecureWrapper(envelope,{
+      rightclick:on('rightclick'),
+      sourceLock:on('sourcelock'),
+      frame:on('iframe')
+    }, embeddedPassword);
+    if(on('base64'))output=wrapEncodedOutput(output,'base64');
+    if(on('hex'))output=wrapEncodedOutput(output,'hex');
+
+    updateEncryptionProgress(94,'Checking generated protected file…');
+    if(!output.startsWith('<!doctype html>')&&!output.startsWith('<!DOCTYPE html>')){
+      throw new Error('Generated output failed its HTML wrapper check.');
+    }
+    if(output.length>CIPHER_CONFIG.maxEnvelopeBytes*3)throw new Error('Generated output exceeds the supported output size.');
+
+    outputEl.value=output;
+    if(sizeEl)sizeEl.textContent=fb(new Blob([output]).size);
+
+    const iterLabel = iterations >= 1000000 ? (iterations/1000000).toFixed(1).replace(/\.0$/,'') + 'M' : Math.round(iterations/1000) + 'k';
+    let securitySummary;
+    if(currentMode === 'password'){
+      securitySummary = 'PASSWORD LOCK · AES-256-GCM · PBKDF2-SHA256 (' + iterLabel + ' iters) + HKDF · Password NOT stored. Confidentiality = password strength.';
+    } else {
+      securitySummary = 'OBFUSCATE · AES-256-GCM · PBKDF2-SHA256 (' + iterLabel + ' iters) + HKDF · Key EMBEDDED. Obfuscation only — no confidentiality.';
+    }
+    setStatus('ok',securitySummary);
+    updateEncryptionProgress(100,'Authenticated encryption complete.');
+    if(currentMode === 'password'){
+      toast('Password-mode file generated. Password NOT stored — save it now.','fa-circle-check','success');
+    } else {
+      toast('Obfuscated file generated. Key embedded — anyone with file can open.','fa-circle-check','success');
+    }
+    if(stageText)stageText.innerHTML='ENCRYPTION <span style="color:#2bff2b">COMPLETE</span>';
+  }catch(e){
+    const message=e&&e.message?e.message:'Encryption failed unexpectedly.';
+    setStatus('','Error: '+message);
+    toast(message,'fa-circle-xmark','err');
+    console.error('Rajan Encrypter failure:',e);
+  }finally{
+    setTimeout(()=>{
+      if(loader&&loaderShown)loader.classList.remove('active');
+      if(statusProgBar)statusProgBar.style.width='0%';
+      if(progFill)progFill.style.width='0%';
+      if(stageText)stageText.innerHTML='ENCRYPTING <span id="encProgress">0%</span>';
+      btn.disabled=false;
+    },650);
+  }
+}
+function copyOutput(){
+  const value=document.getElementById('outputCode').value;
+  if(!value){toast('Nothing to copy — encrypt first','fa-triangle-exclamation','warn');return}
+  const fallback=()=>{
+    const area=document.createElement('textarea');area.value=value;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}area.remove();
+    if(ok){toast('Copied to clipboard','fa-check','success');playSound('success')}
+    else toast('Clipboard access is unavailable in this browser. Select and copy the output manually.','fa-triangle-exclamation','warn');
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>{toast('Copied to clipboard','fa-check','success');playSound('success')}).catch(fallback)}else fallback();
+  playSound('click');
+}
+function downloadOutput(){
+  const value=document.getElementById('outputCode').value;
+  if(!value){toast('Nothing to save — encrypt first','fa-triangle-exclamation','warn');return}
+  const url=URL.createObjectURL(new Blob([value],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='encrypted.html';a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('Download requested: encrypted.html','fa-download','success');playSound('success');
+}
+let previewBlobUrl=null;
+function previewOutput(){
+  const value=document.getElementById('outputCode').value;
+  if(!value){toast('Encrypt something first to preview','fa-eye','warn');return}
+  if(on('iframe')){
+    toast('Preview blocked — Anti-iFrame is enabled. Download the file and open it directly.','fa-triangle-exclamation','warn');
+    return;
+  }
+  const frame=document.getElementById('previewFrame');
+  const overlay=document.getElementById('previewOverlay');
+  if(!frame||!overlay){toast('Preview panel is unavailable. Download the file to inspect it.','fa-triangle-exclamation','warn');return}
+  if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl=null}
+  previewBlobUrl=URL.createObjectURL(new Blob([value],{type:'text/html;charset=utf-8'}));
+  frame.src=previewBlobUrl;
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  const info=document.getElementById('prevInfo');
+  if(info)info.textContent='Previewing generated protected HTML';
+  toast('Preview opened','fa-eye','success');playSound('click');
+}
+function closePreview(e){if(e.target===document.getElementById('previewOverlay'))closePreviewDirect()}
+function closePreviewDirect(){const overlay=document.getElementById('previewOverlay');const frame=document.getElementById('previewFrame');if(overlay)overlay.classList.remove('open');document.body.style.overflow='';if(frame)frame.src='about:blank';if(previewBlobUrl){URL.revokeObjectURL(previewBlobUrl);previewBlobUrl=null}playSound('click')}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closePreviewDirect();playSound('click')}});
+
+function toast(msg,iconClass,type){
+  const container=document.getElementById('toastContainer');
+  const t=document.createElement('div');t.className='toast-item';
+  if(type==='success')t.classList.add('success');
+  if(type==='warn')t.classList.add('warn');
+  if(type==='err')t.classList.add('err');
+  const icon=document.createElement('i');icon.className='fa-solid '+String(iconClass||'fa-circle-info');
+  const label=document.createElement('span');label.textContent=String(msg);
+  const drain=document.createElement('div');drain.className='toast-drain-bar';
+  t.append(icon,label,drain);container.appendChild(t);
+  requestAnimationFrame(function(){t.classList.add('show')});
+  setTimeout(function(){t.classList.remove('show');setTimeout(function(){if(t.parentNode)t.remove()},400)},3000);
+}
+
+/* ═══════════════ INIT ═══════════════ */
+updateEncryptButton();
+updateKdfDisplay();
+updateStats();
+</script>
+</body>
+</html>
