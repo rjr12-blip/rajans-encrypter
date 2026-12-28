@@ -1,73 +1,136 @@
 <div align="center">
 
-<img src="file_00000000171091f8b45fff4cb659d1ad.png" alt="Rajan's Encrypter banner" width="100%" />
+<img src="./file_00000000171091f8b45fff4cb659d1ad.png" alt="Rajan's Encrypter — original project banner" width="100%" />
 
-# Rajan's Encrypter
+<br />
 
-**A simple browser-based tool for encrypting and obfuscating HTML source.**
+# RAJAN'S ENCRYPTER
 
-[GitHub Repository](https://github.com/rjr12-blip/rajans-encrypter) · [Report a bug](https://github.com/rjr12-blip/rajans-encrypter/issues)
+### Browser-based HTML protection. No application server. No installation.
 
-![Single HTML app](https://img.shields.io/badge/Single%20file-HTML-252525?style=flat-square)
-![Browser crypto](https://img.shields.io/badge/Crypto-Web%20Crypto%20API-9b111e?style=flat-square)
-![Client-side](https://img.shields.io/badge/Processing-Client--side-333333?style=flat-square)
+Protect HTML files with password-based encryption or make casual source inspection less convenient with an obfuscation mode.
+
+<br />
+
+<a href="https://rjr12-blip.github.io/rajans-encrypter/"><strong>↗ OPEN THE LIVE TOOL</strong></a>
+&nbsp; · &nbsp;
+<a href="https://github.com/rjr12-blip/rajans-encrypter">SOURCE CODE</a>
+&nbsp; · &nbsp;
+<a href="https://github.com/rjr12-blip/rajans-encrypter/issues">REPORT AN ISSUE</a>
+
+<br /><br />
+
+<img src="https://img.shields.io/badge/APP-SINGLE%20HTML%20FILE-252525?style=for-the-badge" alt="Single HTML file" />
+<img src="https://img.shields.io/badge/CRYPTO-AES--256--GCM-8B1E2D?style=for-the-badge" alt="AES-256-GCM" />
+<img src="https://img.shields.io/badge/PROCESSING-IN%20YOUR%20BROWSER-343A40?style=for-the-badge" alt="Browser processing" />
 
 </div>
 
 ---
 
-## About
+## ◈ Overview
 
-Rajan's Encrypter turns HTML source into a protected HTML file using browser-based cryptography. Choose password protection for encrypted content, or auto-open mode when your goal is to make casual source inspection less convenient.
+**Rajan's Encrypter** is a browser-based utility for protecting HTML source. It offers two modes for two different goals:
 
-No application server or installation is required.
+| Mode | What it does | Appropriate use |
+|---|---|---|
+| **Password Protection** | Encrypts the HTML content using authenticated encryption. A password is required to decrypt it. | Confidentiality of the protected content, provided the password remains secret. |
+| **Auto-open / Obfuscation** | Wraps the content in an obfuscated output that opens without asking for a password. | Making casual source inspection less convenient. **Not confidentiality.** |
 
-## Features
+The application processes the HTML content in the browser. It does not require an application backend to perform the encryption workflow.
 
-- **Password mode** — encrypts the content and requires the password to unlock it.
-- **Auto-open mode** — creates an obfuscated wrapper for convenience, not confidential protection.
-- **AES-256-GCM** — authenticated encryption through the Web Crypto API.
-- **PBKDF2-SHA-256 and HKDF-SHA-256** — key derivation.
-- **Optional settings** — expiry, Base64/hex output wrapping, preview, and download.
-- **Single-file app** — the interface and logic are contained in `index.html`.
+## ✦ Features
 
-## Use it
+<div align="center">
 
-1. Open [index.html](./index.html) in a modern browser.
-2. Paste your HTML source or load a file.
-3. Choose **Password Protection** or **Auto-open**.
-4. Set your options and generate the protected file.
-5. Download it and test it before sharing.
+| 🔐 Cryptography | ⚙️ Workflow | 📦 Output |
+|:---:|:---:|:---:|
+| AES-256-GCM | Paste or load HTML | Generate protected HTML |
+| PBKDF2-SHA-256 | Select a protection mode | Preview the result |
+| HKDF-SHA-256 | Configure available options | Download the output |
+| Web Crypto API | Work locally in the browser | Optional Base64 / hex wrapping |
 
-For reliable Web Crypto support, use the hosted HTTPS version or run it on localhost.
+</div>
 
-## Security note
+- **Password-based protection** — encrypts the input content; keep the password separate from the generated file.
+- **Obfuscation mode** — creates an auto-opening wrapper, but does not hide its key from someone inspecting the output.
+- **Optional controls** — includes available expiry and output-wrapping settings.
+- **Single-file application** — interface and application logic live in `index.html`.
+- **No application server** — the core processing runs client-side.
 
-Password mode uses AES-256-GCM and a password-derived key. Use a strong password and keep it separate from the generated file.
+## ⟡ How to use
 
-**Auto-open is obfuscation, not secure encryption:** its key is included in the output. Base64, hexadecimal encoding, and anti-inspection measures do not make source code impossible to recover. Once content is decrypted in a browser, it can be inspected.
+1. Open the [live tool](https://rjr12-blip.github.io/rajans-encrypter/) or open `index.html` in a modern browser.
+2. Paste your HTML source or load an HTML file.
+3. Choose **Password Protection** or **Auto-open / Obfuscation**.
+4. Configure the available options.
+5. Generate the output, then preview and download it.
+6. Test the downloaded file in the browsers and environment where you intend to use it.
 
-Do not put API keys, passwords, private tokens, or other secrets in browser-side code.
+> For reliable Web Crypto API support, use the hosted HTTPS version or run the file from localhost. Some browser contexts restrict cryptographic APIs on ordinary local files.
 
-## Built with
+## ◈ Security model — read before using
 
-HTML · CSS · Vanilla JavaScript · Web Crypto API
+This tool offers two modes, but they do **not** provide the same security properties.
 
-## Project files
+### Password Protection
 
-```
+- Uses **AES-256-GCM**, an authenticated encryption mode.
+- Uses **PBKDF2-SHA-256** for password-based key derivation.
+- Uses **HKDF-SHA-256** where key derivation is required by the application.
+- The password must remain private. Do not store it alongside the generated encrypted file.
+
+### Auto-open / Obfuscation
+
+- The output must contain or otherwise expose the material needed to open itself.
+- Someone who can inspect and execute the generated file can recover its content.
+- Base64, hexadecimal encoding, minification, and anti-inspection tricks are not encryption.
+
+<blockquote>
+<strong>Important:</strong> Browser-side code cannot keep a secret from the person who receives and runs it. Once content is decrypted in a browser, it can be inspected, copied, or captured. Do not use this tool to protect API keys, credentials, private tokens, server secrets, or other sensitive secrets embedded in client-side code.
+</blockquote>
+
+## ⌘ Under the hood
+
+| Layer | Technology |
+|---|---|
+| Interface | HTML and CSS |
+| Application logic | Vanilla JavaScript |
+| Encryption | Web Crypto API |
+| Authenticated encryption | AES-256-GCM |
+| Password key derivation | PBKDF2-SHA-256 |
+| Additional key derivation | HKDF-SHA-256 |
+| Deployment | GitHub Pages |
+
+The application is intentionally kept as a single HTML file rather than split into a framework-based build.
+
+## ▣ Project structure
+
+```text
 rajans-encrypter/
 ├── index.html
 ├── file_00000000171091f8b45fff4cb659d1ad.png
 └── README.md
 ```
 
-The banner above is the original image already uploaded to this repository. The application remains a single HTML file.
+- `index.html` — the application.
+- `file_00000000171091f8b45fff4cb659d1ad.png` — the original project banner.
+- `README.md` — this documentation.
+
+## ◇ Compatibility
+
+Use a modern browser with Web Crypto API support. The hosted HTTPS version is the simplest way to launch the application.
+
+## Feedback
+
+Found a bug or have a practical improvement? [Open an issue](https://github.com/rjr12-blip/rajans-encrypter/issues).
 
 ---
 
 <div align="center">
 
-**Made by Rajan Subba**
+**Built by Rajan Subba**
+
+<sub>Rajan's Encrypter · A focused, browser-first HTML protection utility.</sub>
 
 </div>
