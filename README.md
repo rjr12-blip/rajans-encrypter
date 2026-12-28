@@ -107,9 +107,8 @@ Always test the downloaded file in the browsers you intend to support. Verify th
 
 ```text
 rajans-encrypter/
-├── assets/                         # Reserved for project assets
 ├── index.html                      # Complete browser-based application
-├── file_00000000171091f8b45fff4cb659d1ad.png  # Project hero banner
+├── file_00000000171091f8b45fff4cb659d1ad.png  # Existing uploaded hero banner
 └── README.md                       # Documentation
 ```
 
